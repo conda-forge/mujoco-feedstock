@@ -5,12 +5,26 @@ Subject: [PATCH] unvendor-lodepng-in-dependencies
 
 Since 3.17.0 simulate/cmake/SimulateDependencies.cmake includes third_party_deps/lodepng,
 that fetches lodepng via FetchContent_Populate, not redirected to
-find_package by the dependency provider.
+find_package by the dependency provider. sample/cmake/SampleDependencies.cmake
+does the same; since 4.1.0 FindOrFetch uses FetchContent_MakeAvailable there,
+which the provider intercepts, and the CUSTOM_CMAKE step then fails.
 ---
+diff --git a/sample/cmake/SampleDependencies.cmake b/sample/cmake/SampleDependencies.cmake
+index c1f6145..f2db79a 100644
+--- a/sample/cmake/SampleDependencies.cmake
++++ b/sample/cmake/SampleDependencies.cmake
+@@ -105,5 +105,5 @@ if(NOT SAMPLE_STANDALONE AND NOT MUJOCO_SAMPLES_USE_SYSTEM_GLFW)
+ endif()
+ 
+ # Fetch lodepng dependency.
+-include(third_party_deps/lodepng)
++find_package(lodepng REQUIRED)
+ 
 diff --git a/simulate/cmake/SimulateDependencies.cmake b/simulate/cmake/SimulateDependencies.cmake
+index 39800ad..6a46d4b 100644
 --- a/simulate/cmake/SimulateDependencies.cmake
 +++ b/simulate/cmake/SimulateDependencies.cmake
-@@ -105,5 +105,5 @@
+@@ -105,5 +105,5 @@ if(NOT SIMULATE_STANDALONE AND NOT MUJOCO_SIMULATE_USE_SYSTEM_GLFW)
  endif()
  
  # Fetch lodepng dependency.
@@ -19,4 +33,3 @@ diff --git a/simulate/cmake/SimulateDependencies.cmake b/simulate/cmake/Simulate
  
 -- 
 2.43.0
-

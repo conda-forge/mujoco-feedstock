@@ -1,5 +1,5 @@
 diff --git a/sample/CMakeLists.txt b/sample/CMakeLists.txt
-index bb0e37c..defcf85 100644
+index 30c783f..96bc486 100644
 --- a/sample/CMakeLists.txt
 +++ b/sample/CMakeLists.txt
 @@ -57,6 +57,13 @@ include(SampleDependencies)
@@ -16,40 +16,43 @@ index bb0e37c..defcf85 100644
  
  if(MUJOCO_HARDEN)
    if(WIN32)
-@@ -76,17 +83,20 @@ add_executable(compile compile.cc)
- target_compile_options(compile PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
- target_link_libraries(compile Threads::Threads)
- target_link_options(compile PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+@@ -78,6 +85,7 @@ target_link_libraries(compile Threads::Threads)
+ target_link_options(
+   compile PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS} ${MUJOCO_MACOS_LINK_OPTIONS}
+ )
 +mujoco_sample_set_command_prefix(compile)
  
  # Build sample binaries
  add_executable(dependencies dependencies.cc)
- target_compile_options(dependencies PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
- target_link_libraries(dependencies Threads::Threads)
- target_link_options(dependencies PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+@@ -86,6 +94,7 @@ target_link_libraries(dependencies Threads::Threads)
+ target_link_options(
+   dependencies PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS} ${MUJOCO_MACOS_LINK_OPTIONS}
+ )
 +mujoco_sample_set_command_prefix(dependencies)
  
  add_executable(testspeed testspeed.cc)
  target_compile_options(testspeed PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
- target_link_libraries(testspeed Threads::Threads)
- target_link_options(testspeed PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+@@ -93,6 +102,7 @@ target_link_libraries(testspeed Threads::Threads)
+ target_link_options(
+   testspeed PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS} ${MUJOCO_MACOS_LINK_OPTIONS}
+ )
 +mujoco_sample_set_command_prefix(testspeed)
  
  target_link_libraries(compile mujoco::mujoco)
  target_link_libraries(dependencies mujoco::mujoco)
-@@ -103,6 +113,7 @@ target_link_libraries(
-   Threads::Threads
+@@ -111,6 +121,7 @@ target_link_libraries(
+ target_link_options(
+   basic PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS} ${MUJOCO_MACOS_LINK_OPTIONS}
  )
- target_link_options(basic PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
 +mujoco_sample_set_command_prefix(basic)
  
- add_executable(record record.cc array_safety.h)
- target_compile_options(record PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
-@@ -113,6 +124,7 @@ target_link_libraries(
-   Threads::Threads
- )
- target_link_options(record PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
-+mujoco_sample_set_command_prefix(record)
- 
- if(MUJOCO_USE_FILAMENT)
+ if(MUJOCO_USE_FILAMENT AND NOT SAMPLE_STANDALONE)
    add_executable(render render.cc)
+@@ -126,6 +137,7 @@ if(MUJOCO_USE_FILAMENT AND NOT SAMPLE_STANDALONE)
+     Threads::Threads
+   )
+   target_link_options(render PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
++  mujoco_sample_set_command_prefix(render)
+   if(APPLE AND DEFINED MUJOCO_MACOSX_VERSION_MIN)
+     # Omit -Wl,-no_weak_imports: Filament uses guarded @available(...) checks.
+     target_link_options(render PRIVATE -mmacosx-version-min=${MUJOCO_MACOSX_VERSION_MIN})

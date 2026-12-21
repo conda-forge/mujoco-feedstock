@@ -1,5 +1,5 @@
 diff --git a/cmake/MujocoDependencies.cmake b/cmake/MujocoDependencies.cmake
-index 6e205a7..9985af7 100644
+index 68accb2..ec64d05 100644
 --- a/cmake/MujocoDependencies.cmake
 +++ b/cmake/MujocoDependencies.cmake
 @@ -83,7 +83,7 @@ set(BUILD_SHARED_LIBS
@@ -10,8 +10,8 @@ index 6e205a7..9985af7 100644
 +find_package(lodepng REQUIRED)
  
  if(NOT TARGET marchingcubecpp)
-   FetchContent_Declare(
-@@ -107,9 +107,9 @@ set(QHULL_PATCH_COMMAND
+   find_package(Git REQUIRED)
+@@ -126,9 +126,9 @@ set(QHULL_PATCH_COMMAND
  
  findorfetch(
    USE_SYSTEM_PACKAGE
@@ -23,7 +23,7 @@ index 6e205a7..9985af7 100644
    LIBRARY_NAME
    qhull
    GIT_REPO
-@@ -123,16 +123,21 @@ findorfetch(
+@@ -142,16 +142,21 @@ findorfetch(
  )
  # MuJoCo includes a file from libqhull_r which is not exported by the qhull include directories.
  # Add it to the target.
@@ -51,7 +51,7 @@ index 6e205a7..9985af7 100644
    PACKAGE_NAME
    tinyxml2
    LIBRARY_NAME
-@@ -145,8 +150,6 @@ findorfetch(
+@@ -164,8 +169,6 @@ findorfetch(
    tinyxml2
    EXCLUDE_FROM_ALL
  )
@@ -60,7 +60,7 @@ index 6e205a7..9985af7 100644
  
  # update cmake_minimum_required version for compatibility with newer version of cmake
  if(NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
-@@ -193,7 +196,7 @@ if(NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
+@@ -212,7 +215,7 @@ if(NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
  endif()
  findorfetch(
    USE_SYSTEM_PACKAGE
@@ -69,7 +69,7 @@ index 6e205a7..9985af7 100644
    PACKAGE_NAME
    ccd
    LIBRARY_NAME
-@@ -211,19 +214,6 @@ if(CMAKE_POLICY_VERSION_MINIMUM_LOCALLY_DEFINED)
+@@ -230,19 +233,6 @@ if(CMAKE_POLICY_VERSION_MINIMUM_LOCALLY_DEFINED)
    unset(CMAKE_POLICY_VERSION_MINIMUM)
    unset(CMAKE_POLICY_VERSION_MINIMUM_LOCALLY_DEFINED)
  endif()
@@ -89,8 +89,8 @@ index 6e205a7..9985af7 100644
  
  if(DEFINED BUILD_TESTS)
    set(_OLD_BUILD_TESTS "${BUILD_TESTS}")
-@@ -262,7 +252,7 @@ if(MUJOCO_BUILD_TESTS OR MUJOCO_BUILD_STUDIO OR MUJOCO_USE_FILAMENT)
-   set(ABSL_BUILD_TESTING OFF)
+@@ -309,7 +299,7 @@ if(MUJOCO_BUILD_TESTS OR MUJOCO_BUILD_STUDIO OR MUJOCO_USE_FILAMENT)
+   endif()
    findorfetch(
      USE_SYSTEM_PACKAGE
 -    OFF
@@ -98,13 +98,11 @@ index 6e205a7..9985af7 100644
      PACKAGE_NAME
      absl
      LIBRARY_NAME
-@@ -345,6 +335,9 @@ endif()
+@@ -398,6 +388,7 @@ endif()
  
  if(MUJOCO_TEST_PYTHON_UTIL)
    add_compile_definitions(EIGEN_MPL2_ONLY)
 +  find_package(Eigen3 REQUIRED)
-+  # Doing that so the next if is not triggered
-+  add_library(eigen ALIAS Eigen3::Eigen)
-   if(NOT TARGET eigen)
+   if(NOT TARGET eigen AND NOT TARGET Eigen3::Eigen)
      # Support new IN_LIST if() operator.
      set(CMAKE_POLICY_DEFAULT_CMP0057 NEW)

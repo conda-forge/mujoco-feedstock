@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: "3.17.0"
+  version: "4.1.0"
 
 recipe:
   name: mujoco-split
@@ -8,7 +8,7 @@ recipe:
 
 source:
   - url: https://github.com/deepmind/mujoco/archive/refs/tags/${{ version }}.tar.gz
-    sha256: cc96b572d9b8cc257ea963546f39b91a93166f10a3d25839e841e922b84b3905
+    sha256: 9d99e3066fa5901b6cdaf98efd768779b1f6fff18d2f4765ee30f8e2f374b59e
     patches:
       - patches/0001-python_remove_avx.patch
       - patches/0002-cxx_devendor.patch
@@ -26,6 +26,7 @@ source:
       - patches/0017-unvendor-tinyobjloader.patch
       - patches/0018-unvendor-miniz.patch
       - patches/0019-unvendor-lodepng-in-dependencies.patch
+      - patches/0020-do-not-use-unexported-symbols-list-on-macos.patch
 
 build:
   number: 0
@@ -98,7 +99,6 @@ outputs:
           - if: unix
             then:
               - test -f ${PREFIX}/bin/mujoco_plugin/libactuator${SHLIB_EXT}
-              - test -f ${PREFIX}/bin/mujoco_plugin/libelasticity${SHLIB_EXT}
               - test -f ${PREFIX}/bin/mujoco_plugin/libsensor${SHLIB_EXT}
               - test -f ${PREFIX}/bin/mujoco_plugin/libsdf_plugin${SHLIB_EXT}
               - test ! -f "$PREFIX/bin/simulate"
@@ -106,8 +106,6 @@ outputs:
             then:
               - if not exist %LIBRARY_BIN%\mujoco_plugin\actuator.dll exit 1
               - if exist     %LIBRARY_BIN%\mujoco_plugin\actuator.lib exit 1
-              - if not exist %LIBRARY_BIN%\mujoco_plugin\elasticity.dll exit 1
-              - if exist     %LIBRARY_BIN%\mujoco_plugin\elasticity.lib exit 1
               - if not exist %LIBRARY_BIN%\mujoco_plugin\sensor.dll exit 1
               - if exist     %LIBRARY_BIN%\mujoco_plugin\sensor.lib exit 1
               - if not exist %LIBRARY_BIN%\mujoco_plugin\sdf_plugin.dll exit 1
