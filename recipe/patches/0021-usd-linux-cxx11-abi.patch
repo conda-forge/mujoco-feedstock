@@ -1,0 +1,77 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Subject: [PATCH] Do not force pre-C++11 ABI for OpenUSD on Linux
+
+Upstream MuJoCo 4.1.0 forces _GLIBCXX_USE_CXX11_ABI=0 and
+ARCH_HAS_GNU_STL_EXTENSIONS for manylinux2014 PyPI usd-core wheels.
+conda-forge openusd is built with the default C++11 ABI.
+---
+--- a/src/experimental/usd/CMakeLists.txt
++++ b/src/experimental/usd/CMakeLists.txt
+@@ -38,30 +38,6 @@
+   CXX_VISIBILITY_PRESET default
+ )
+ 
+-if(UNIX AND NOT APPLE)
+-  # Prebuilt OpenUSD (and PyPI's manylinux2014 usd-core wheel) is built with GCC
+-  # against libstdc++ (_GLIBCXX_USE_CXX11_ABI=0 and ARCH_HAS_GNU_STL_EXTENSIONS
+-  # for TfHashMap/TfHashSet) on Linux, so strip any global -stdlib=libc++ /
+-  # -lc++ flags inherited from the root MuJoCo build.
+-  # Link -lstdc++ before OpenUSD and hide static libstdc++_nonshared.a symbols
+-  # so each library embeds its own hidden copy of symbols such as
+-  # _ZSt28__throw_bad_array_new_lengthv instead of binding to the build-time
+-  # libusd_ms.so.
+-  add_compile_definitions(_GLIBCXX_USE_CXX11_ABI=0 ARCH_HAS_GNU_STL_EXTENSIONS)
+-  list(PREPEND OPENUSD_CORE_LIBS -Wl,-lstdc++ -Wl,--exclude-libs,libstdc++_nonshared.a)
+-  string(REPLACE "-stdlib=libc++" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+-  foreach(
+-    _flag
+-    "-stdlib=libc++"
+-    "-nostdlib++"
+-    "-rtlib=compiler-rt"
+-    "-Wl,-Bstatic"
+-    "-lc++"
+-    "-Wl,-Bdynamic"
+-  )
+-    string(REPLACE "${_flag}" "" CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS}")
+-  endforeach()
+-endif()
+ 
+ # --- Helper Functions ---
+ function(configure_and_install_usd_plugin_info plugin_name source_subpath install_base_dir)
+--- a/plugin/usd_decoder/CMakeLists.txt
++++ b/plugin/usd_decoder/CMakeLists.txt
+@@ -21,21 +21,6 @@
+ else()
+   set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_LIBDIR}")
+ endif()
+-if(UNIX AND NOT APPLE)
+-  add_compile_definitions(_GLIBCXX_USE_CXX11_ABI=0 ARCH_HAS_GNU_STL_EXTENSIONS)
+-  string(REPLACE "-stdlib=libc++" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+-  foreach(
+-    _flag
+-    "-stdlib=libc++"
+-    "-nostdlib++"
+-    "-rtlib=compiler-rt"
+-    "-Wl,-Bstatic"
+-    "-lc++"
+-    "-Wl,-Bdynamic"
+-  )
+-    string(REPLACE "${_flag}" "" CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS}")
+-  endforeach()
+-endif()
+ set(USD_DECODER_SRCS
+     newton_tokens.cc
+     newton_tokens.h
+@@ -57,12 +42,6 @@
+ elseif(UNIX)
+   set_target_properties(usd_decoder_plugin PROPERTIES
+     BUILD_RPATH "$ORIGIN;$ORIGIN/..;$ORIGIN/../..;$ORIGIN/../../pxr;$ORIGIN/../../usd_core.libs;${USD_INSTALL_ROOT}"
+-  )
+-endif()
+-if(UNIX AND NOT APPLE)
+-  target_link_libraries(usd_decoder_plugin PRIVATE
+-    -Wl,-lstdc++
+-    -Wl,--exclude-libs,libstdc++_nonshared.a
+   )
+ endif()
+ target_link_libraries(usd_decoder_plugin PRIVATE

@@ -1,0 +1,15 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Subject: [PATCH] Install usd_decoder_plugin RUNTIME target on Windows
+
+On Windows, SHARED libraries are installed via RUNTIME DESTINATION.
+---
+--- a/plugin/usd_decoder/CMakeLists.txt
++++ b/plugin/usd_decoder/CMakeLists.txt
+@@ -66,6 +66,7 @@
+ install(
+   TARGETS usd_decoder_plugin
+   LIBRARY DESTINATION "${CMAKE_INSTALL_BINDIR}/mujoco_plugin"
++  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}/mujoco_plugin"
+ )
+ 
+ target_link_libraries(usd_decoder_plugin PRIVATE ${PXR_LIBRARIES} usd usdGeom usdPhysics usdShade gf tf ar vt kind)

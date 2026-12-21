@@ -1,0 +1,31 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Subject: [PATCH] Fix installed USD plugInfo.json LibraryPath on Windows
+
+On Windows, plugInfo.json is installed under Library/lib/mujoco-usd-resources/<plugin>/
+while shared library DLLs are installed under Library/bin/. Point installed
+plugInfo.json files to ../../../bin/<plugin>.dll while keeping ../../<plugin>.dll
+for the build-tree runtime output copy.
+---
+--- a/src/experimental/usd/CMakeLists.txt
++++ b/src/experimental/usd/CMakeLists.txt
+@@ -48,7 +48,11 @@
+     set(LIB_PREFIX "")
+   endif()
+ 
+-  set(PLUG_INFO_LIBRARY_PATH "../../${LIB_PREFIX}${plugin_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
++  if(WIN32)
++    set(PLUG_INFO_LIBRARY_PATH "../../../${CMAKE_INSTALL_BINDIR}/${LIB_PREFIX}${plugin_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
++  else()
++    set(PLUG_INFO_LIBRARY_PATH "../../${LIB_PREFIX}${plugin_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
++  endif()
+   set(OUTPUT_DIR "${CMAKE_BINARY_DIR}/${install_base_dir}/${plugin_name}")
+   set(OUTPUT_FILE "${OUTPUT_DIR}/plugInfo.json")
+ 
+@@ -63,6 +67,7 @@
+   )
+ 
+   if(WIN32 AND CMAKE_RUNTIME_OUTPUT_DIRECTORY)
++    set(PLUG_INFO_LIBRARY_PATH "../../${LIB_PREFIX}${plugin_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
+     set(RUNTIME_OUTPUT_DIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/mujoco-usd-resources/${plugin_name}")
+     file(MAKE_DIRECTORY "${RUNTIME_OUTPUT_DIR}")
+     configure_file(

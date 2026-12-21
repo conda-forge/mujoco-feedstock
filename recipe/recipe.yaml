@@ -27,6 +27,9 @@ source:
       - patches/0018-unvendor-miniz.patch
       - patches/0019-unvendor-lodepng-in-dependencies.patch
       - patches/0020-do-not-use-unexported-symbols-list-on-macos.patch
+      - patches/0021-usd-linux-cxx11-abi.patch
+      - patches/0022-usd-win-plugin-install.patch
+      - patches/0023-usd-win-pluginfo-path.patch
 
 build:
   number: 0
@@ -285,6 +288,72 @@ outputs:
             - scipy
             - tabulate
             - typing_extensions
+
+  - package:
+      name: mujoco-usd
+    build:
+      script:
+        - if: unix
+          then: build_usd.sh
+        - if: win
+          then: bld_usd.bat
+    requirements:
+      build:
+        - cmake
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - ninja
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+      host:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - openusd
+        - python
+        - tinyxml2
+        - newton-usd-schemas 0.4.0.*
+        - if: linux
+          then:
+            - libgl-devel
+      run:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - python
+    tests:
+      - package_contents:
+          include:
+            - mujoco/experimental/usd/mjcPhysics/tokens.h
+          lib:
+            - mujoco_usd
+            - mjcPhysics
+            - usdMjcf
+          files:
+            - if: linux
+              then:
+                - bin/mujoco_plugin/libusd_decoder_plugin.so
+            - if: osx
+              then:
+                - bin/mujoco_plugin/libusd_decoder_plugin.dylib
+            - if: unix
+              then:
+                - lib/mujoco-usd-resources/mjcPhysics/plugInfo.json
+                - lib/mujoco-usd-resources/usdMjcf/plugInfo.json
+                - lib/mujoco-usd-resources/newton/plugInfo.json
+            - if: win
+              then:
+                - Library/bin/mujoco_plugin/usd_decoder_plugin.dll
+                - Library/lib/mujoco-usd-resources/mjcPhysics/plugInfo.json
+                - Library/lib/mujoco-usd-resources/usdMjcf/plugInfo.json
+                - Library/lib/mujoco-usd-resources/newton/plugInfo.json
+      - files:
+          recipe:
+            - tests/test_usd.py
+        requirements:
+          run:
+            - ${{ pin_subpackage("mujoco-python", exact=True) }}
+        script:
+          - python tests/test_usd.py
 
   - package:
       name: mujoco-mjx
