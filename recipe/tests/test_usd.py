@@ -35,16 +35,8 @@ def Xform "World"
 
 
 def main() -> None:
-    prefix = os.environ["CONDA_PREFIX"]
-    if os.name == "nt":
-        usd_res = os.path.join(prefix, "Library", "lib", "mujoco-usd-resources")
-    else:
-        usd_res = os.path.join(prefix, "lib", "mujoco-usd-resources")
-
-    assert os.path.isdir(usd_res), f"Missing {usd_res}"
-    Plug.Registry().RegisterPlugins([usd_res])
     mjc_plugin = Plug.Registry().GetPluginWithName("mjcPhysics")
-    assert mjc_plugin is not None, "mjcPhysics plugin not registered with OpenUSD"
+    assert mjc_plugin is not None, "mjcPhysics plugin not auto-registered with OpenUSD"
 
     with tempfile.TemporaryDirectory() as tmp:
         usda_path = os.path.join(tmp, "scene.usda")

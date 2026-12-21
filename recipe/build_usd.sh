@@ -15,3 +15,5 @@ cmake ${CMAKE_ARGS} -GNinja \
 
 cmake --build . --config Release
 cmake --build . --config Release --target install
+
+cp "${SP_DIR}"/newton_usd_schemas-*.dist-info/licenses/LICENSE* "${SRC_DIR}/NEWTON_USD_SCHEMAS_LICENSE.md"

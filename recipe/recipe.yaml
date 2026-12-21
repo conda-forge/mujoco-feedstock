@@ -304,6 +304,11 @@ outputs:
         - ${{ stdlib('c') }}
         - ${{ compiler('cxx') }}
         - ninja
+        - if: win
+          then:
+            - clang 19.*
+            - lld 19.*
+            - llvm-tools 19.*          # provides llvm-lib
         - if: build_platform != target_platform
           then:
             - python
@@ -320,6 +325,13 @@ outputs:
       run:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - python
+      run_exports:
+        - ${{ pin_subpackage("mujoco-usd", upper_bound="x.x.x") }}
+    about:
+      license: Apache-2.0
+      license_file:
+        - LICENSE
+        - NEWTON_USD_SCHEMAS_LICENSE.md
     tests:
       - package_contents:
           include:

@@ -1,3 +1,6 @@
+set "CC=clang-cl.exe"
+set "CXX=clang-cl.exe"
+
 mkdir build_usd
 cd build_usd
 
@@ -16,4 +19,9 @@ cmake --build . --config Release
 if errorlevel 1 exit 1
 
 cmake --build . --config Release --target install
+if errorlevel 1 exit 1
+
+for /D %%D in ("%SP_DIR%\newton_usd_schemas-*.dist-info") do (
+    copy /Y "%%D\licenses\LICENSE*" "%SRC_DIR%\NEWTON_USD_SCHEMAS_LICENSE.md"
+)
 if errorlevel 1 exit 1
