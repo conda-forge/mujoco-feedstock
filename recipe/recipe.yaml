@@ -317,6 +317,8 @@ outputs:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - openusd
         - python
+        - pybind11 3.0.1.*
+        - pybind11-abi
         - tinyxml2
         - newton-usd-schemas 0.4.0.*
         - if: linux
@@ -324,7 +326,10 @@ outputs:
             - libgl-devel
       run:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - ${{ pin_subpackage("mujoco-python", exact=True) }}
         - python
+        - numpy
+        - pillow
       run_exports:
         - ${{ pin_subpackage("mujoco-usd", upper_bound="x.x.x") }}
     about:
@@ -358,12 +363,16 @@ outputs:
                 - Library/lib/mujoco-usd-resources/mjcPhysics/plugInfo.json
                 - Library/lib/mujoco-usd-resources/usdMjcf/plugInfo.json
                 - Library/lib/mujoco-usd-resources/newton/plugInfo.json
+      - python:
+          imports:
+            - mujoco._usd
+            - mujoco.usd.writer
+            - mujoco.usd.layer_sink
+            - mujoco.usd.exporter
+            - mujoco.usd.MjcPhysics
       - files:
           recipe:
             - tests/test_usd.py
-        requirements:
-          run:
-            - ${{ pin_subpackage("mujoco-python", exact=True) }}
         script:
           - python tests/test_usd.py
 

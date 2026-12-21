@@ -10,6 +10,8 @@ cmake ${CMAKE_ARGS} -GNinja \
       -DBUILD_SHARED_LIBS:BOOL=ON \
       -DMUJOCO_SOURCE_DIR="${SRC_DIR}" \
       -Dpxr_DIR="${PREFIX}" \
+      -DPython3_EXECUTABLE="${PYTHON}" \
+      -DMUJOCO_PYTHON_SITE_DIR="${SP_DIR}" \
       -DFETCHCONTENT_SOURCE_DIR_NEWTON-USD-SCHEMAS="${SP_DIR}" \
       "${RECIPE_DIR}/usd_standalone"
 

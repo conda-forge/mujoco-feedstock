@@ -4,7 +4,8 @@ import os
 import tempfile
 
 import mujoco
-from pxr import Plug
+from mujoco.usd import MjcPhysics, exporter, layer_sink, writer
+from pxr import Plug, Usd
 
 MINIMAL_USDA = """#usda 1.0
 (
@@ -47,6 +48,18 @@ def main() -> None:
         model = spec.compile()
         assert model.nbody >= 2, f"Expected >=2 bodies (world + Ball), got {model.nbody}"
         assert model.ngeom >= 1, f"Expected >=1 geom (Ball), got {model.ngeom}"
+
+        data = mujoco.MjData(model)
+        mujoco.mj_step(model, data)
+
+        stage = Usd.Stage.CreateInMemory()
+        sink = layer_sink.LayerSink(stage)
+        usd_writer = writer.UsdWriter(stage, spec, model)
+        usd_writer.add_sink(sink.update)
+        usd_writer.update(data)
+
+        assert hasattr(MjcPhysics, "SceneAPI")
+        assert hasattr(exporter, "USDExporter")
 
     print(
         f"USD functional test passed: nbody={model.nbody}, ngeom={model.ngeom}"
