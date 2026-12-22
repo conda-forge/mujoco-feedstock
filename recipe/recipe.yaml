@@ -374,8 +374,6 @@ outputs:
         - ${{ pin_subpackage("mujoco-studio", upper_bound="x.x.x") }}
     tests:
       - package_contents:
-          lib:
-            - mujoco_filament
           bin:
             - mujoco_studio
       - python:

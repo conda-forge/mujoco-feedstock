@@ -101,16 +101,6 @@ install(FILES "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/_usd_init.py"
   DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/_usd"
   RENAME "__init__.py"
 )
-install(FILES
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/camera.py"
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/demo.py"
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/exporter.py"
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/lights.py"
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/objects.py"
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/shapes.py"
-  "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/utils.py"
-  DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/usd"
-)
 install(FILES "${MUJOCO_SOURCE_DIR}/python/mujoco/usd/MjcPhysics/__init__.py"
   DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/usd/MjcPhysics"
 )

@@ -103,20 +103,10 @@ endmacro()
 macro(mujoco_fixup_filament_rpath name)
 endmacro()
 
-mujoco_pybind11_module(_render_filament "${MUJOCO_PY_DIR}/render_filament.cc")
-target_link_libraries(_render_filament PRIVATE
-  Eigen3::Eigen
-  mujoco
-  mujoco::filament
-  raw
-  structs_header
-  _render_filament_header
-)
-add_dependencies(_render_filament generate_render_filament_inc)
-
 set(STUDIO_COMMON_LIBS
   Eigen3::Eigen
   mujoco
+  mujoco::filament
   mujoco::platform
   raw
   structs_header
@@ -131,6 +121,7 @@ file(COPY "${MUJOCO_SOURCE_DIR}/studio/"
      FILES_MATCHING PATTERN "*.h")
 
 mujoco_pybind11_module(_studio
+  "${MUJOCO_PY_DIR}/render_filament.cc"
   "${MUJOCO_PY_DIR}/studio/studio.cc"
   "${MUJOCO_PY_DIR}/studio/native_viewer.cc"
   "${MUJOCO_PY_DIR}/studio/ux.cc"
@@ -140,6 +131,7 @@ mujoco_pybind11_module(_studio
 target_compile_definitions(_studio PRIVATE MUJOCO_STUDIO_COMBINED_MODULE)
 target_include_directories(_studio PRIVATE "${_mj_studio_inc}" "${_mj_studio_inc}/mujoco")
 target_link_libraries(_studio PRIVATE ${STUDIO_COMMON_LIBS})
+add_dependencies(_studio generate_render_filament_inc)
 add_subdirectory("${MUJOCO_PY_DIR}/studio/web" py_studio_web)
 
 mujoco_pybind11_module(py_dear_imgui "${MUJOCO_PY_DIR}/studio/dear_imgui/dear_imgui.cc")
@@ -167,14 +159,8 @@ elseif(APPLE)
   endforeach()
 endif()
 
-install(TARGETS mujoco_filament
-  LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-)
-install(TARGETS _render_filament
-  LIBRARY DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco"
-  RUNTIME DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco"
+install(FILES "${MUJOCO_PY_DIR}/studio/_render_filament.py"
+  DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco"
 )
 install(TARGETS _studio
   LIBRARY DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio"
