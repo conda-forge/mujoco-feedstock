@@ -32,6 +32,7 @@ source:
       - patches/0023-usd-win-pluginfo-path.patch
       - patches/0024-studio-python311-fstring.patch
       - patches/0025-usd-relax-usd-core-pin.patch
+      - patches/0026-studio-drop-wasm-dep.patch
   - url: https://github.com/ocornut/imgui/archive/b48d1afbe8ee8b238e2961dc363a949dd7304e23.tar.gz
     sha256: 747c5a465a05c4ef5b4a09e2e0e3d0ce2bc76b31420f0f5af33df470907cf893
     target_directory: studio_deps/dear_imgui
@@ -336,10 +337,16 @@ outputs:
             - clang 19.*
             - lld 19.*
             - llvm-tools 19.*
+            - m2-bash
+            - m2-coreutils
+            - m2-tar
         - if: build_platform != target_platform
           then:
             - python
             - cross-python_${{ target_platform }}
+            - pip
+            - setuptools
+            - python-build
             - filament
             - absl-py
       host:
@@ -350,6 +357,9 @@ outputs:
         - libabseil
         - eigen
         - python
+        - pip
+        - setuptools
+        - python-build
         - absl-py
         - pybind11 3.0.1.*
         - pybind11-abi

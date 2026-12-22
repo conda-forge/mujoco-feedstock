@@ -22,9 +22,6 @@ add_library(mujoco INTERFACE)
 target_link_libraries(mujoco INTERFACE mujoco::mujoco)
 
 find_package(absl CONFIG REQUIRED)
-find_package(Eigen3 CONFIG REQUIRED)
-find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)
-find_package(pybind11 CONFIG REQUIRED)
 find_package(Filament CONFIG REQUIRED)
 find_package(WebP CONFIG REQUIRED)
 find_package(SDL2 CONFIG REQUIRED)
@@ -85,42 +82,18 @@ set(PROJECT_SOURCE_DIR "${MUJOCO_SOURCE_DIR}")
 add_subdirectory("${MUJOCO_SOURCE_DIR}/src/render/filament" src/render/filament)
 add_subdirectory("${MUJOCO_SOURCE_DIR}/studio" studio)
 
+set(_studio_platform_sys_libs "")
 if(APPLE)
   find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
   target_link_libraries(mujoco_studio_platform ${COCOA_FRAMEWORK})
+  set(_studio_platform_sys_libs "${COCOA_FRAMEWORK}")
 elseif(UNIX)
   target_link_libraries(mujoco_studio_platform ${CMAKE_DL_LIBS})
+  set(_studio_platform_sys_libs "${CMAKE_DL_LIBS}")
 endif()
 
-# --- Python bindings for mujoco._render_filament and mujoco.studio ---
-
-set(MUJOCO_PY_DIR "${MUJOCO_SOURCE_DIR}/python/mujoco")
-
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco")
-add_custom_command(
-  OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco/render_filament_generated.cc.inc"
-  COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${MUJOCO_PY_DIR}"
-          "${Python3_EXECUTABLE}"
-          "${MUJOCO_PY_DIR}/codegen/generate_mjrf_bindings.py"
-          > "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco/render_filament_generated.cc.inc"
-  DEPENDS "${MUJOCO_PY_DIR}/codegen/generate_mjrf_bindings.py"
-  COMMENT "Generating render_filament_generated.cc.inc"
-)
-add_custom_target(generate_render_filament_inc
-  DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco/render_filament_generated.cc.inc"
-)
-
-macro(mujoco_pybind11_module name)
-  pybind11_add_module(${name} ${ARGN})
-  target_include_directories(${name} PRIVATE "${MUJOCO_PY_DIR}" "${MUJOCO_SOURCE_DIR}/include")
-  set_target_properties(${name} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/py_implibs")
-  if(APPLE)
-    set_target_properties(${name} PROPERTIES INSTALL_RPATH "@loader_path" BUILD_WITH_INSTALL_RPATH TRUE)
-  elseif(NOT WIN32)
-    set_target_properties(${name} PROPERTIES INSTALL_RPATH "$ORIGIN" BUILD_WITH_INSTALL_RPATH TRUE)
-  endif()
-endmacro()
-
+# Stage internal headers and emit a preload file so upstream
+# python/mujoco/CMakeLists.txt reuses these prebuilt targets directly.
 set(_mj_studio_inc "${CMAKE_CURRENT_BINARY_DIR}/studio_include")
 file(COPY "${MUJOCO_SOURCE_DIR}/src/render/filament/support/imgui_bridge.h"
      DESTINATION "${_mj_studio_inc}/mujoco/render/filament/support")
@@ -128,81 +101,69 @@ file(COPY "${MUJOCO_SOURCE_DIR}/studio/"
      DESTINATION "${_mj_studio_inc}/mujoco/studio"
      FILES_MATCHING PATTERN "*.h")
 
-mujoco_pybind11_module(_studio
-  "${MUJOCO_PY_DIR}/render_filament.cc"
-  "${MUJOCO_PY_DIR}/studio/studio.cc"
-  "${MUJOCO_PY_DIR}/studio/native_viewer.cc"
-  "${MUJOCO_PY_DIR}/studio/ux.cc"
-  "${MUJOCO_PY_DIR}/studio/sim.cc"
-  "${MUJOCO_PY_DIR}/studio/window.cc"
-)
-target_compile_definitions(_studio PRIVATE MUJOCO_STUDIO_COMBINED_MODULE)
-target_include_directories(_studio PRIVATE
-  "${_mj_studio_inc}"
-  "${_mj_studio_inc}/mujoco"
-  "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco"
-)
-target_link_libraries(_studio PRIVATE
-  Eigen3::Eigen
-  absl::flat_hash_map
-  absl::span
-  mujoco
-  mujoco::filament
-  mujoco::platform
-)
-add_dependencies(_studio generate_render_filament_inc)
-add_subdirectory("${MUJOCO_PY_DIR}/studio/web" py_studio_web)
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/StudioCxxPreload.cmake" CONTENT "
+find_package(Filament CONFIG REQUIRED)
+find_package(WebP CONFIG REQUIRED)
+find_package(SDL2 CONFIG REQUIRED)
 
-mujoco_pybind11_module(py_dear_imgui "${MUJOCO_PY_DIR}/studio/dear_imgui/dear_imgui.cc")
-set_target_properties(py_dear_imgui PROPERTIES OUTPUT_NAME dear_imgui)
-target_link_libraries(py_dear_imgui PRIVATE
-  mujoco::dep::dear_imgui
-  mujoco::dep::dear_imgui_stdlib
-)
-target_include_directories(py_dear_imgui PRIVATE "${MUJOCO_PY_DIR}/studio/dear_imgui")
-
-mujoco_pybind11_module(py_implot "${MUJOCO_PY_DIR}/studio/implot/implot.cc")
-set_target_properties(py_implot PROPERTIES OUTPUT_NAME implot)
-target_link_libraries(py_implot PRIVATE
-  mujoco::dep::implot
-  mujoco::dep::dear_imgui
-)
-target_include_directories(py_implot PRIVATE "${MUJOCO_PY_DIR}/studio/dear_imgui")
-
-if(UNIX AND NOT APPLE)
-  set_property(TARGET _studio APPEND PROPERTY INSTALL_RPATH "$ORIGIN/..")
-elseif(APPLE)
-  set_property(TARGET _studio APPEND PROPERTY INSTALL_RPATH "@loader_path/..")
-  foreach(target py_dear_imgui py_implot)
-    set_property(TARGET ${target} APPEND PROPERTY INSTALL_RPATH "@loader_path/../..")
-  endforeach()
+if(NOT TARGET mujoco::dep::dear_imgui)
+  add_library(mujoco::dep::dear_imgui STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::dep::dear_imgui PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:dear_imgui>\"
+    INTERFACE_INCLUDE_DIRECTORIES \"${dear_imgui_SOURCE_DIR};${dear_imgui_SOURCE_DIR}/backends\"
+  )
 endif()
 
-install(FILES "${MUJOCO_PY_DIR}/studio/_render_filament.py"
-  DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco"
-)
-install(TARGETS _studio
-  LIBRARY DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio"
-  RUNTIME DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio"
-)
-install(TARGETS py_dear_imgui
-  LIBRARY DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio/dear_imgui"
-  RUNTIME DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio/dear_imgui"
-)
-install(TARGETS py_implot
-  LIBRARY DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio/implot"
-  RUNTIME DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio/implot"
-)
+if(NOT TARGET mujoco::dep::dear_imgui_stdlib)
+  add_library(mujoco::dep::dear_imgui_stdlib STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::dep::dear_imgui_stdlib PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:dear_imgui_stdlib>\"
+    INTERFACE_INCLUDE_DIRECTORIES \"${dear_imgui_SOURCE_DIR}/misc/cpp\"
+    INTERFACE_LINK_LIBRARIES \"mujoco::dep::dear_imgui\"
+  )
+endif()
 
-install(DIRECTORY "${MUJOCO_PY_DIR}/studio/"
-  DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio"
-  FILES_MATCHING
-    PATTERN "*.py"
-    PATTERN "*.html"
-    PATTERN "_render_filament.py" EXCLUDE
-    PATTERN "*_test.py" EXCLUDE
-)
+if(NOT TARGET mujoco::dep::dear_imgui_SDL2)
+  add_library(mujoco::dep::dear_imgui_SDL2 STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::dep::dear_imgui_SDL2 PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:dear_imgui_SDL2>\"
+    INTERFACE_LINK_LIBRARIES \"mujoco::dep::dear_imgui;SDL2::SDL2\"
+  )
+endif()
 
-install(DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/"
-  DESTINATION "${MUJOCO_PYTHON_SITE_DIR}/mujoco/studio/assets"
-)
+if(NOT TARGET mujoco::dep::dear_imgui_OpenGL3)
+  add_library(mujoco::dep::dear_imgui_OpenGL3 STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::dep::dear_imgui_OpenGL3 PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:dear_imgui_OpenGL3>\"
+    INTERFACE_LINK_LIBRARIES \"mujoco::dep::dear_imgui\"
+  )
+endif()
+
+if(NOT TARGET mujoco::dep::implot)
+  add_library(mujoco::dep::implot STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::dep::implot PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:implot>\"
+    INTERFACE_INCLUDE_DIRECTORIES \"${implot_SOURCE_DIR}\"
+    INTERFACE_LINK_LIBRARIES \"mujoco::dep::dear_imgui\"
+  )
+endif()
+
+if(NOT TARGET mujoco::filament)
+  add_library(mujoco::filament STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::filament PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:mujoco_filament>\"
+    INTERFACE_INCLUDE_DIRECTORIES \"${MUJOCO_SOURCE_DIR}/src;${MUJOCO_SOURCE_DIR}/include\"
+    INTERFACE_LINK_LIBRARIES \"Filament::filament;Filament::image;Filament::ktxreader;WebP::webp\"
+  )
+endif()
+
+if(NOT TARGET mujoco::platform)
+  add_library(mujoco::platform STATIC IMPORTED GLOBAL)
+  set_target_properties(mujoco::platform PROPERTIES
+    IMPORTED_LOCATION \"$<TARGET_FILE:mujoco_studio_platform>\"
+    INTERFACE_INCLUDE_DIRECTORIES \"${_mj_studio_inc};${_mj_studio_inc}/mujoco;${MUJOCO_SOURCE_DIR}/include\"
+    INTERFACE_COMPILE_FEATURES \"cxx_std_20\"
+    INTERFACE_LINK_LIBRARIES \"mujoco::filament;mujoco::dep::dear_imgui_SDL2;mujoco::dep::dear_imgui_OpenGL3;mujoco::dep::dear_imgui_stdlib;mujoco::dep::implot;mujoco::dep::dear_imgui;Filament::filament;Filament::image;Filament::ktxreader;WebP::webp;SDL2::SDL2;${_studio_platform_sys_libs}\"
+  )
+endif()
+")

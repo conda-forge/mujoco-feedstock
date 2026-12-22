@@ -1,0 +1,16 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Subject: [PATCH] Drop mujoco-studio-wasm dependency from mujoco-studio pyproject.toml
+
+mujoco-studio-wasm is not packaged on conda-forge; keeping it in
+pyproject.toml causes pip check to fail.
+---
+--- a/python/studio/pyproject.toml
++++ b/python/studio/pyproject.toml
+@@ -26,7 +26,6 @@ classifiers = [
+ ]
+ dependencies = [
+     "mujoco-core==4.1.0",
+-    "mujoco-studio-wasm==4.1.0",
+     "numpy",
+     "websockets>=13",
+ ]

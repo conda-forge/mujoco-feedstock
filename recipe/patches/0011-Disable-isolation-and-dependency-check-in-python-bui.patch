@@ -29,6 +29,18 @@ diff --git a/python/usd/make_sdist.sh b/python/usd/make_sdist.sh
  tar -tf dist/mujoco_usd-*.tar.gz
  popd
  
+diff --git a/python/studio/make_sdist.sh b/python/studio/make_sdist.sh
+--- a/python/studio/make_sdist.sh
++++ b/python/studio/make_sdist.sh
+@@ -68,7 +68,7 @@ cp "${python_dir}"/../LICENSE .
+ mkdir -p mujoco/cmake
+ cp -r "${python_dir}"/../cmake/* mujoco/cmake
+ 
+-python -m build --no-isolation . --sdist
++python -m build --no-isolation . --sdist --skip-dependency-check
+ tar -tf dist/mujoco_studio-*.tar.gz
+ popd
+ 
 -- 
 2.43.0
 

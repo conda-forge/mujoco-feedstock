@@ -35,3 +35,21 @@ diff --git a/python/usd/make_sdist.sh b/python/usd/make_sdist.sh
  pushd "${tmp_dir}"
  cp "${package_dir}"/pyproject.toml "${package_dir}"/setup.py \
     "${package_dir}"/MANIFEST.in "${package_dir}"/README.md .
+diff --git a/python/studio/make_sdist.sh b/python/studio/make_sdist.sh
+--- a/python/studio/make_sdist.sh
++++ b/python/studio/make_sdist.sh
+@@ -30,10 +30,10 @@ else
+ fi
+ trap 'rm -rf "${tmp_dir}"' EXIT
+ 
+-python -m pip install --no-build-isolation \
+-    --index-url "${PYPI_INDEX_URL:-https://pypi.org/simple/}" \
+-    --upgrade --require-hashes \
+-    -r "${python_dir}"/make_sdist_requirements.txt
++#python -m pip install --no-build-isolation \
++#    --index-url "${PYPI_INDEX_URL:-https://pypi.org/simple/}" \
++#    --upgrade --require-hashes \
++#    -r "${python_dir}"/make_sdist_requirements.txt
+ pushd "${tmp_dir}"
+ cp "${package_dir}"/{MANIFEST.in,README.md,pyproject.toml,setup.py} .
+ if [[ -f "${python_dir}/LICENSES_THIRD_PARTY.md" ]]; then
