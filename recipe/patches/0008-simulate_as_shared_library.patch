@@ -2,12 +2,8 @@ diff --git a/simulate/CMakeLists.txt b/simulate/CMakeLists.txt
 index c0c0012..5c17eb3 100644
 --- a/simulate/CMakeLists.txt
 +++ b/simulate/CMakeLists.txt
-@@ -77,33 +77,38 @@ if(MUJOCO_HARDEN)
- endif()
- 
- # Fetch lodepng dependency.
--include(third_party_deps/lodepng)
-+find_package(lodepng REQUIRED)
+@@ -80,30 +80,35 @@ if(MUJOCO_HARDEN)
+ include(third_party_deps/lodepng)
  
  # Simulate library
 -add_library(platform_ui_adapter OBJECT)

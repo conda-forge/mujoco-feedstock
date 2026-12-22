@@ -2,15 +2,6 @@ diff --git a/cmake/MujocoDependencies.cmake b/cmake/MujocoDependencies.cmake
 index 68accb2..ec64d05 100644
 --- a/cmake/MujocoDependencies.cmake
 +++ b/cmake/MujocoDependencies.cmake
-@@ -83,7 +83,7 @@ set(BUILD_SHARED_LIBS
-     CACHE INTERNAL "Build SHARED libraries"
- )
- 
--include(third_party_deps/lodepng)
-+find_package(lodepng REQUIRED)
- 
- if(NOT TARGET marchingcubecpp)
-   find_package(Git REQUIRED)
 @@ -126,9 +126,9 @@ set(QHULL_PATCH_COMMAND
  
  findorfetch(

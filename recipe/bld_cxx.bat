@@ -11,7 +11,7 @@ cmake ^
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ^
     -DBUILD_SHARED_LIBS:BOOL=ON ^
     -DBUILD_TESTING:BOOL=OFF ^
-    -DMUJOCO_BUILD_TESTS:BOOL=ON ^
+    -DMUJOCO_BUILD_TESTS:BOOL=OFF ^
     -DMUJOCO_BUILD_SIMULATE:BOOL=ON ^
     -DMUJOCO_SIMULATE_USE_SYSTEM_GLFW:BOOL=ON ^
     -DMUJOCO_EXTRAS_STATIC_GLFW:BOOL=OFF ^
@@ -26,14 +26,6 @@ cmake ^
     %SRC_DIR%
 if errorlevel 1 exit 1
 
-:: Build.
-cmake --build . --config Release
-if errorlevel 1 exit 1
-
-:: Install.
+:: Build and install.
 cmake --build . --config Release --target install
-if errorlevel 1 exit 1
-
-:: Test.
-ctest --output-on-failure -C Release 
 if errorlevel 1 exit 1

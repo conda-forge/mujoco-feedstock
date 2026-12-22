@@ -1,9 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
 project(mujoco_studio_standalone LANGUAGES C CXX)
 
-file(TO_CMAKE_PATH "${MUJOCO_SOURCE_DIR}" MUJOCO_SOURCE_DIR)
-file(TO_CMAKE_PATH "${MUJOCO_PYTHON_SITE_DIR}" MUJOCO_PYTHON_SITE_DIR)
-
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -12,9 +9,6 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 if(WIN32)
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_SECURE_NO_DEPRECATE NOMINMAX)
-endif()
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-  add_compile_options(/Zc:preprocessor)
 endif()
 
 include(GNUInstallDirs)
@@ -91,13 +85,11 @@ set(PROJECT_SOURCE_DIR "${MUJOCO_SOURCE_DIR}")
 add_subdirectory("${MUJOCO_SOURCE_DIR}/src/render/filament" src/render/filament)
 add_subdirectory("${MUJOCO_SOURCE_DIR}/studio" studio)
 
-if(TARGET mujoco_studio_platform)
-  if(APPLE)
-    find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
-    target_link_libraries(mujoco_studio_platform ${COCOA_FRAMEWORK})
-  elseif(UNIX)
-    target_link_libraries(mujoco_studio_platform ${CMAKE_DL_LIBS})
-  endif()
+if(APPLE)
+  find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
+  target_link_libraries(mujoco_studio_platform ${COCOA_FRAMEWORK})
+elseif(UNIX)
+  target_link_libraries(mujoco_studio_platform ${CMAKE_DL_LIBS})
 endif()
 
 # --- Python bindings for mujoco._render_filament and mujoco.studio ---

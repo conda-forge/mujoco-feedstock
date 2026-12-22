@@ -1,11 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
 project(mujoco_usd_standalone LANGUAGES C CXX)
 
-file(TO_CMAKE_PATH "${MUJOCO_SOURCE_DIR}" MUJOCO_SOURCE_DIR)
-
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 include(GNUInstallDirs)
 
 find_package(mujoco REQUIRED)

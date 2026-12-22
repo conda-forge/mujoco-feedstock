@@ -83,7 +83,6 @@ outputs:
         - qhull
         - tinyxml2
         - libccd-double
-        - libabseil
         - lodepng
         - miniz
         - glfw
@@ -100,11 +99,6 @@ outputs:
       run_constraints:
         # Older version of this package were named mujoco-cxx, we want to avoid that they are installed
         - mujoco-cxx <0
-      ignore_run_exports:
-        # libabseil is used only for tests, we can
-        # safely ignore its run_exports
-        from_package:
-          - libabseil
     tests:
       # Header and core shared library via rattler-build helper
       - package_contents:
@@ -348,7 +342,6 @@ outputs:
             - cross-python_${{ target_platform }}
             - filament
             - absl-py
-            - pyparsing
       host:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - filament
@@ -358,7 +351,6 @@ outputs:
         - eigen
         - python
         - absl-py
-        - pyparsing
         - pybind11 3.0.1.*
         - pybind11-abi
         - if: linux
