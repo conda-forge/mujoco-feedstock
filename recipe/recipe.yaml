@@ -30,6 +30,25 @@ source:
       - patches/0021-usd-linux-cxx11-abi.patch
       - patches/0022-usd-win-plugin-install.patch
       - patches/0023-usd-win-pluginfo-path.patch
+      - patches/0024-studio-python311-fstring.patch
+  - url: https://github.com/ocornut/imgui/archive/b48d1afbe8ee8b238e2961dc363a949dd7304e23.tar.gz
+    sha256: 747c5a465a05c4ef5b4a09e2e0e3d0ce2bc76b31420f0f5af33df470907cf893
+    target_directory: studio_deps/dear_imgui
+  - url: https://github.com/epezent/implot/archive/524f9fcd48d76c13fdf94c5ffbba8787a1ff7e39.tar.gz
+    sha256: 1a8f01f7676070b98af8316eb91b02f462c0c613343b8ba847ddfce363b9b9df
+    target_directory: studio_deps/implot
+  - url: https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next/5d633f80fc654ef5fffa7cfc257528685158dcef/fonts/variable/AtkinsonHyperlegibleNext%5Bwght%5D.ttf
+    sha256: 5a455d1cfa099b601ab70751bb9673e8fe1854dc4500c80e1a220d0d75e31745
+    target_directory: studio_fonts
+    file_name: AtkinsonHyperlegibleNext[wght].ttf
+  - url: https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next-mono/154d50362016cc3e873eb21d242cd0772384c8f9/fonts/ttf/AtkinsonHyperlegibleMono-Regular.ttf
+    sha256: 2c9a7b9fabebd5c746a808d8a1ef2f52e618850caad6ec4fd9f5c48f56e1c1af
+    target_directory: studio_fonts
+    file_name: AtkinsonHyperlegibleMono-Regular.ttf
+  - url: https://raw.githubusercontent.com/FortAwesome/Font-Awesome/a8386aae19e200ddb0f6845b5feeee5eb7013687/fonts/fontawesome-webfont.ttf
+    sha256: aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8
+    target_directory: studio_fonts
+    file_name: fontawesome-webfont.ttf
 
 build:
   number: 0
@@ -174,7 +193,7 @@ outputs:
             then: if not exist %LIBRARY_BIN%\mujoco-simulate.exe exit 1
 
   - package:
-      name: mujoco-python
+      name: mujoco-core
     build:
       script:
         - if: unix
@@ -233,15 +252,6 @@ outputs:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - python
         - numpy
-        - absl-py
-        - pyglfw
-        - pyopengl
-        - etils
-        - fsspec
-        - importlib_resources
-        - typing_extensions
-        - websockets >=13
-        - zipp
     tests:
       - python:
           imports:
@@ -277,6 +287,9 @@ outputs:
           run:
             - pytest
             - pip
+            - pyglfw
+            - pyopengl
+            - etils
             # sysid deps
             - absl-py
             - colorama
@@ -288,6 +301,100 @@ outputs:
             - scipy
             - tabulate
             - typing_extensions
+
+  - package:
+      name: mujoco-python
+    requirements:
+      run:
+        - ${{ pin_subpackage("mujoco-core", exact=True) }}
+        - pyglfw
+        - pyopengl
+    tests:
+      - python:
+          imports:
+            - mujoco
+          pip_check: true
+
+  - package:
+      name: mujoco-studio
+    build:
+      script:
+        - if: unix
+          then: build_studio.sh
+        - if: win
+          then: bld_studio.bat
+      python:
+        entry_points:
+          - mujoco-studio = mujoco.studio.viewer:main
+    requirements:
+      build:
+        - cmake
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - ninja
+        - if: unix
+          then:
+            - clang
+        - if: win
+          then:
+            - clang 19.*
+            - lld 19.*
+            - llvm-tools 19.*
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+            - filament
+            - absl-py
+            - pyparsing
+      host:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - filament
+        - sdl2
+        - libwebp
+        - libabseil
+        - eigen
+        - python
+        - absl-py
+        - pyparsing
+        - pybind11 3.0.1.*
+        - pybind11-abi
+        - if: linux
+          then:
+            - libgl-devel
+            - libegl-devel
+      run:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - ${{ pin_subpackage("mujoco-core", exact=True) }}
+        - python
+        - numpy
+        - websockets >=13
+      run_exports:
+        - ${{ pin_subpackage("mujoco-studio", upper_bound="x.x.x") }}
+    tests:
+      - package_contents:
+          lib:
+            - mujoco_filament
+          bin:
+            - mujoco_studio
+      - python:
+          imports:
+            - mujoco._render_filament
+            - mujoco.studio
+            - mujoco.studio._studio
+            - mujoco.studio.dear_imgui.dear_imgui
+            - mujoco.studio.implot.implot
+          pip_check: true
+      - script:
+          - mujoco-studio --help
+          - python -c "import os, mujoco.studio as s; d = os.path.join(os.path.dirname(s.__file__), 'assets'); assert all(os.path.isfile(os.path.join(d, f)) for f in ('pbr.filamat', 'ibl.ktx', 'fontawesome-webfont.ttf')); print('Studio assets OK:', len(os.listdir(d)), 'files')"
+    about:
+      license: Apache-2.0 AND MIT AND OFL-1.1
+      license_file:
+        - LICENSE
+        - studio_deps/dear_imgui/LICENSE.txt
+        - studio_deps/implot/LICENSE
 
   - package:
       name: mujoco-usd
@@ -326,7 +433,7 @@ outputs:
             - libgl-devel
       run:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
-        - ${{ pin_subpackage("mujoco-python", exact=True) }}
+        - ${{ pin_subpackage("mujoco-core", exact=True) }}
         - python
         - numpy
         - pillow
@@ -404,7 +511,7 @@ outputs:
         - absl-py
         - scipy
         - trimesh
-        - mujoco-python >=${{ version }}
+        - mujoco-core >=${{ version }}
         - etils
         - fsspec
         - importlib_resources
@@ -428,7 +535,9 @@ outputs:
           # which fail at import time because the optional `warp` dependency is
           # not packaged.
           pytest -v --pyargs mujoco.mjx._src \
-            -k "test_pytree_structure or test_fluid_params or test_get_data_runs or test_get_data_simplebody or test_make_matches_put or ForwardTest and test_step or test_custom or test_names_and_ids"
+            -k "test_pytree_structure or test_fluid_params or test_get_data_runs or test_get_data_simplebody or test_make_matches_put or test_custom or test_names_and_ids"
+          JAX_ENABLE_X64=1 pytest -v --pyargs mujoco.mjx._src \
+            -k "ForwardTest and test_step"
         requirements:
           run:
             - pip
@@ -449,7 +558,7 @@ outputs:
         - python ${{ python_min }}.*
       run:
         - python >=${{ python_min }}
-        - ${{ pin_subpackage("mujoco-python", upper_bound="x.x.x") }}
+        - ${{ pin_subpackage("mujoco-core", upper_bound="x.x.x") }}
         - absl-py
         - colorama
         - imageio
@@ -475,11 +584,14 @@ outputs:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - ${{ pin_subpackage("mujoco-samples", exact=True) }}
         - ${{ pin_subpackage("mujoco-simulate", exact=True) }}
+        - ${{ pin_subpackage("mujoco-core", upper_bound="x.x.x") }}
         - ${{ pin_subpackage("mujoco-python", upper_bound="x.x.x") }}
+        - ${{ pin_subpackage("mujoco-studio", upper_bound="x.x.x") }}
     tests:
       - python:
           imports:
             - mujoco
+            - mujoco.studio
 
 about:
   homepage: https://github.com/deepmind/mujoco
