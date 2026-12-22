@@ -337,9 +337,7 @@ outputs:
             - clang 19.*
             - lld 19.*
             - llvm-tools 19.*
-            - m2-bash
-            - m2-coreutils
-            - m2-tar
+            - m2-base
         - if: build_platform != target_platform
           then:
             - python
@@ -415,9 +413,7 @@ outputs:
             - clang 19.*
             - lld 19.*
             - llvm-tools 19.*          # provides llvm-lib
-            - m2-bash
-            - m2-coreutils
-            - m2-tar
+            - m2-base
         - if: build_platform != target_platform
           then:
             - python
