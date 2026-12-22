@@ -29,6 +29,18 @@ index afad9356..10befc61 100755
    export PYTHONPATH="${old_pythonpath};${package_dir}/mujoco/python/.."
  else
    export PYTHONPATH="${old_pythonpath}:${package_dir}/mujoco/python/.."
+diff --git a/python/usd/make_sdist.sh b/python/usd/make_sdist.sh
+--- a/python/usd/make_sdist.sh
++++ b/python/usd/make_sdist.sh
+@@ -21,7 +21,7 @@ fi
+ package_dir="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+ python_dir="$(cd -- "${package_dir}/.." >/dev/null 2>&1 && pwd)"
+ 
+-if [[ "$(uname)" == CYGWIN* || "$(uname)" == MINGW* ]]; then
++if [[ "$(uname)" == CYGWIN* || "$(uname)" == MINGW* || "$(uname)" == MSYS* ]]; then
+   package_dir="$(cygpath -m ${package_dir})"
+   python_dir="$(cygpath -m ${python_dir})"
+   readonly tmp_dir="$(TMPDIR="${LOCALAPPDATA//\\/$'/'}/Temp" mktemp -d)"
 -- 
 2.43.0
 

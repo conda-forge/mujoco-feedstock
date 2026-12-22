@@ -75,3 +75,18 @@ conda-forge openusd is built with the default C++11 ABI.
    )
  endif()
  target_link_libraries(usd_decoder_plugin PRIVATE
+--- a/python/mujoco/usd/CMakeLists.txt
++++ b/python/mujoco/usd/CMakeLists.txt
+@@ -42,11 +42,7 @@
+ 
+ if(WIN32)
+   add_compile_definitions(NOMINMAX)
+-elseif(UNIX AND NOT APPLE)
+-  # Match PyPI's manylinux2014 usd-core wheel, which is built with GCC against
+-  # the pre-C++11 libstdc++ ABI (_GLIBCXX_USE_CXX11_ABI=0 and
+-  # ARCH_HAS_GNU_STL_EXTENSIONS).
+-  add_compile_definitions(_GLIBCXX_USE_CXX11_ABI=0 ARCH_HAS_GNU_STL_EXTENSIONS)
+ endif()
+ 
++find_package(OpenGL REQUIRED)
+ find_package(

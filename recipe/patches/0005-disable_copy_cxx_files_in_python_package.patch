@@ -110,6 +110,17 @@ index 4ab06df..1702b05 100644
 +            RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}/mujoco_plugin")
 +  endif()
 +endif()
+diff --git a/python/usd/setup.py b/python/usd/setup.py
+--- a/python/usd/setup.py
++++ b/python/usd/setup.py
+@@ -127,7 +127,6 @@ class BuildCMakeExtension(build_ext.build_ext):
+         self._mujoco_framework_path,
+     ) = self._find_mujoco()
+     self._configure_cmake()
+-    self._copy_usd_libraries_and_resources()
+     for ext in self.extensions:
+       assert ext.name.startswith(EXT_PREFIX)
+       self.build_extension(ext)
 -- 
 2.43.0
 

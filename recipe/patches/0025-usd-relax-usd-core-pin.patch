@@ -1,0 +1,27 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Subject: [PATCH] Relax usd-core and Python version pins in mujoco-usd pyproject.toml
+
+conda-forge openusd ships newer OpenUSD versions (e.g. 26.8) that provide
+usd-core metadata, and conda-forge builds Python 3.14; pinning
+usd-core==25.11 and requires-python <3.14 fails pip install / pip check.
+---
+--- a/python/usd/pyproject.toml
++++ b/python/usd/pyproject.toml
+@@ -11,7 +11,7 @@ authors = [
+     {name = "Google DeepMind", email = "mujoco@deepmind.com"},
+ ]
+ description = "MuJoCo OpenUSD C++ Importer, Exporter, and Schemas"
+-requires-python = ">=3.11,<3.14"
++requires-python = ">=3.11"
+ license = "Apache-2.0"
+ classifiers = [
+     "Development Status :: 4 - Beta",
+@@ -29,7 +29,7 @@ dependencies = [
+     "mujoco-core==4.1.0",
+     "newton-usd-schemas",
+     "numpy",
+-    "usd-core==25.11",
++    "usd-core>=25.11",
+ ]
+ dynamic = ["readme"]
+ 

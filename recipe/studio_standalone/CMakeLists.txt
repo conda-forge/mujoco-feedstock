@@ -3,7 +3,6 @@ project(mujoco_studio_standalone LANGUAGES C CXX)
 
 file(TO_CMAKE_PATH "${MUJOCO_SOURCE_DIR}" MUJOCO_SOURCE_DIR)
 file(TO_CMAKE_PATH "${MUJOCO_PYTHON_SITE_DIR}" MUJOCO_PYTHON_SITE_DIR)
-file(TO_CMAKE_PATH "${MUJOCO_STUDIO_FONTS_DIR}" MUJOCO_STUDIO_FONTS_DIR)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,11 +13,13 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 if(WIN32)
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_SECURE_NO_DEPRECATE NOMINMAX)
 endif()
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  add_compile_options(/Zc:preprocessor)
+endif()
 
 include(GNUInstallDirs)
 
 set(MUJOCO_USE_FILAMENT ON)
-set(MUJOCO_BUILD_STUDIO ON)
 set(MUJOCO_ENABLE_RPATH OFF)
 set(MUJOCO_BUILD_MACOS_FRAMEWORKS OFF)
 
@@ -30,8 +31,58 @@ find_package(absl CONFIG REQUIRED)
 find_package(Eigen3 CONFIG REQUIRED)
 find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)
 find_package(pybind11 CONFIG REQUIRED)
+find_package(Filament CONFIG REQUIRED)
+find_package(WebP CONFIG REQUIRED)
+find_package(SDL2 CONFIG REQUIRED)
 
-list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+# Map conda-forge imported targets to the target names upstream MuJoCo expects.
+foreach(_pair "filament;Filament::filament" "image;Filament::image" "ktxreader;Filament::ktxreader" "webp;WebP::webp")
+  list(GET _pair 0 _dst)
+  list(GET _pair 1 _src)
+  if(NOT TARGET ${_dst})
+    add_library(${_dst} INTERFACE)
+    target_link_libraries(${_dst} INTERFACE ${_src})
+  endif()
+endforeach()
+if(NOT TARGET matc)
+  add_executable(matc IMPORTED GLOBAL)
+  if(CMAKE_CROSSCOMPILING)
+    find_program(_matc_loc matc PATHS "$ENV{BUILD_PREFIX}/bin" NO_DEFAULT_PATH)
+  endif()
+  if(NOT _matc_loc)
+    get_target_property(_matc_loc Filament::matc IMPORTED_LOCATION)
+  endif()
+  set_target_properties(matc PROPERTIES IMPORTED_LOCATION "${_matc_loc}")
+endif()
+if(NOT TARGET SDL2::SDL2-static)
+  add_library(SDL2::SDL2-static INTERFACE IMPORTED)
+  target_link_libraries(SDL2::SDL2-static INTERFACE SDL2::SDL2)
+endif()
+
+# Build pinned docking-branch dear_imgui and implot using upstream CMakeLists.txt.
+set(dear_imgui_SOURCE_DIR "${MUJOCO_SOURCE_DIR}/studio_deps/dear_imgui")
+include("${MUJOCO_SOURCE_DIR}/cmake/third_party_deps/dear_imgui/CMakeLists.txt")
+add_library(mujoco::dep::dear_imgui ALIAS dear_imgui)
+add_library(mujoco::dep::dear_imgui_stdlib ALIAS dear_imgui_stdlib)
+
+set(implot_SOURCE_DIR "${MUJOCO_SOURCE_DIR}/studio_deps/implot")
+include("${MUJOCO_SOURCE_DIR}/cmake/third_party_deps/implot/CMakeLists.txt")
+add_library(mujoco::dep::implot ALIAS implot)
+
+# Stage pre-downloaded fonts where upstream studio/CMakeLists.txt expects them.
+set(_studio_fonts_dir "${MUJOCO_SOURCE_DIR}/studio_fonts")
+configure_file("${_studio_fonts_dir}/fontawesome-webfont.ttf"
+  "${CMAKE_BINARY_DIR}/_deps/font_awesome-src/fonts/fontawesome-webfont.ttf" COPYONLY)
+configure_file("${_studio_fonts_dir}/AtkinsonHyperlegibleMono-Regular.ttf"
+  "${CMAKE_BINARY_DIR}/_deps/atkinson_hyperlegible_mono-src/fonts/ttf/AtkinsonHyperlegibleMono-Regular.ttf" COPYONLY)
+configure_file("${_studio_fonts_dir}/AtkinsonHyperlegibleNext[wght].ttf"
+  "${CMAKE_BINARY_DIR}/_deps/atkinson_hyperlegible_next-src/fonts/variable/AtkinsonHyperlegibleNext[wght].ttf" COPYONLY)
+
+# All third-party dependencies above are already satisfied; skip FetchContent in
+# upstream cmake/third_party_deps/*.cmake.
+macro(fetchpackage)
+endmacro()
+
 list(APPEND CMAKE_MODULE_PATH "${MUJOCO_SOURCE_DIR}/cmake")
 
 # Upstream src/render/filament and studio reference ${PROJECT_SOURCE_DIR}/{include,src}.
@@ -40,41 +91,18 @@ set(PROJECT_SOURCE_DIR "${MUJOCO_SOURCE_DIR}")
 add_subdirectory("${MUJOCO_SOURCE_DIR}/src/render/filament" src/render/filament)
 add_subdirectory("${MUJOCO_SOURCE_DIR}/studio" studio)
 
-if(UNIX AND NOT APPLE AND TARGET mujoco_studio_platform)
-  target_link_libraries(mujoco_studio_platform ${CMAKE_DL_LIBS})
+if(TARGET mujoco_studio_platform)
+  if(APPLE)
+    find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
+    target_link_libraries(mujoco_studio_platform ${COCOA_FRAMEWORK})
+  elseif(UNIX)
+    target_link_libraries(mujoco_studio_platform ${CMAKE_DL_LIBS})
+  endif()
 endif()
 
 # --- Python bindings for mujoco._render_filament and mujoco.studio ---
 
 set(MUJOCO_PY_DIR "${MUJOCO_SOURCE_DIR}/python/mujoco")
-
-add_library(crossplatform INTERFACE)
-target_include_directories(crossplatform INTERFACE "${MUJOCO_PY_DIR}")
-
-add_library(raw INTERFACE)
-target_include_directories(raw INTERFACE "${MUJOCO_PY_DIR}")
-target_link_libraries(raw INTERFACE mujoco)
-
-add_library(structs_header INTERFACE)
-target_include_directories(structs_header INTERFACE "${MUJOCO_PY_DIR}")
-target_link_libraries(structs_header INTERFACE
-  absl::flat_hash_map
-  absl::span
-  crossplatform
-  mujoco
-  raw
-)
-
-add_library(_render_filament_header INTERFACE)
-target_include_directories(_render_filament_header INTERFACE
-  "${MUJOCO_PY_DIR}"
-  "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco"
-)
-target_link_libraries(_render_filament_header INTERFACE
-  mujoco
-  structs_header
-  mujoco::filament
-)
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco")
 add_custom_command(
@@ -100,19 +128,6 @@ macro(mujoco_pybind11_module name)
   endif()
 endmacro()
 
-macro(mujoco_fixup_filament_rpath name)
-endmacro()
-
-set(STUDIO_COMMON_LIBS
-  Eigen3::Eigen
-  mujoco
-  mujoco::filament
-  mujoco::platform
-  raw
-  structs_header
-  _render_filament_header
-)
-
 set(_mj_studio_inc "${CMAKE_CURRENT_BINARY_DIR}/studio_include")
 file(COPY "${MUJOCO_SOURCE_DIR}/src/render/filament/support/imgui_bridge.h"
      DESTINATION "${_mj_studio_inc}/mujoco/render/filament/support")
@@ -129,8 +144,19 @@ mujoco_pybind11_module(_studio
   "${MUJOCO_PY_DIR}/studio/window.cc"
 )
 target_compile_definitions(_studio PRIVATE MUJOCO_STUDIO_COMBINED_MODULE)
-target_include_directories(_studio PRIVATE "${_mj_studio_inc}" "${_mj_studio_inc}/mujoco")
-target_link_libraries(_studio PRIVATE ${STUDIO_COMMON_LIBS})
+target_include_directories(_studio PRIVATE
+  "${_mj_studio_inc}"
+  "${_mj_studio_inc}/mujoco"
+  "${CMAKE_CURRENT_BINARY_DIR}/py_mujoco"
+)
+target_link_libraries(_studio PRIVATE
+  Eigen3::Eigen
+  absl::flat_hash_map
+  absl::span
+  mujoco
+  mujoco::filament
+  mujoco::platform
+)
 add_dependencies(_studio generate_render_filament_inc)
 add_subdirectory("${MUJOCO_PY_DIR}/studio/web" py_studio_web)
 
@@ -180,6 +206,7 @@ install(DIRECTORY "${MUJOCO_PY_DIR}/studio/"
   FILES_MATCHING
     PATTERN "*.py"
     PATTERN "*.html"
+    PATTERN "_render_filament.py" EXCLUDE
     PATTERN "*_test.py" EXCLUDE
 )
 

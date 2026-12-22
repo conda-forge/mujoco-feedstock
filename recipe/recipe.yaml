@@ -31,6 +31,7 @@ source:
       - patches/0022-usd-win-plugin-install.patch
       - patches/0023-usd-win-pluginfo-path.patch
       - patches/0024-studio-python311-fstring.patch
+      - patches/0025-usd-relax-usd-core-pin.patch
   - url: https://github.com/ocornut/imgui/archive/b48d1afbe8ee8b238e2961dc363a949dd7304e23.tar.gz
     sha256: 747c5a465a05c4ef5b4a09e2e0e3d0ce2bc76b31420f0f5af33df470907cf893
     target_directory: studio_deps/dear_imgui
@@ -370,8 +371,6 @@ outputs:
         - python
         - numpy
         - websockets >=13
-      run_exports:
-        - ${{ pin_subpackage("mujoco-studio", upper_bound="x.x.x") }}
     tests:
       - package_contents:
           bin:
@@ -414,14 +413,25 @@ outputs:
             - clang 19.*
             - lld 19.*
             - llvm-tools 19.*          # provides llvm-lib
+            - m2-bash
+            - m2-coreutils
+            - m2-tar
         - if: build_platform != target_platform
           then:
             - python
             - cross-python_${{ target_platform }}
+            - pip
+            - setuptools
+            - python-build
       host:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - openusd
+        - libabseil
+        - eigen
         - python
+        - pip
+        - setuptools
+        - python-build
         - pybind11 3.0.1.*
         - pybind11-abi
         - tinyxml2
@@ -432,6 +442,7 @@ outputs:
       run:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - ${{ pin_subpackage("mujoco-core", exact=True) }}
+        - newton-usd-schemas
         - python
         - numpy
         - pillow
@@ -517,6 +528,9 @@ outputs:
         - zipp
     tests:
       - python:
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
           imports:
             - mujoco.mjx
       - script: |
@@ -570,7 +584,9 @@ outputs:
         - typing_extensions
     tests:
       - python:
-          python_version: ${{ python_min }}.*
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
           imports:
             - mujoco.sysid
           pip_check: true

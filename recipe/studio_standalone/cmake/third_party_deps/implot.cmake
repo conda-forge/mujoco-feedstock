@@ -1,7 +1,0 @@
-if(NOT TARGET implot)
-  set(implot_SOURCE_DIR "${MUJOCO_SOURCE_DIR}/studio_deps/implot")
-  include("${MUJOCO_SOURCE_DIR}/cmake/third_party_deps/implot/CMakeLists.txt")
-endif()
-if(NOT TARGET mujoco::dep::implot)
-  add_library(mujoco::dep::implot ALIAS implot)
-endif()
