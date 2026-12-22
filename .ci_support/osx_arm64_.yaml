@@ -19,6 +19,8 @@ cxx_compiler_version:
 libabseil:
 - '20260107'
 - '20260526'
+libwebp:
+- '1'
 macos_machine:
 - arm64-apple-darwin20.0.0
 numpy:
@@ -38,6 +40,8 @@ python_min:
 - '3.11'
 qhull:
 - '2020.2'
+sdl2:
+- '2'
 target_platform:
 - osx-arm64
 tinyxml2:
