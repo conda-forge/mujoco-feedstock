@@ -113,6 +113,7 @@ add_custom_target(generate_render_filament_inc
 macro(mujoco_pybind11_module name)
   pybind11_add_module(${name} ${ARGN})
   target_include_directories(${name} PRIVATE "${MUJOCO_PY_DIR}" "${MUJOCO_SOURCE_DIR}/include")
+  set_target_properties(${name} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/py_implibs")
   if(APPLE)
     set_target_properties(${name} PROPERTIES INSTALL_RPATH "@loader_path" BUILD_WITH_INSTALL_RPATH TRUE)
   elseif(NOT WIN32)
