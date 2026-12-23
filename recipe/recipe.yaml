@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
   version: "4.1.0"
+  filament_version: "1.82.0"
 
 recipe:
   name: mujoco-split
@@ -51,6 +52,41 @@ source:
     sha256: aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8
     target_directory: studio_fonts
     file_name: fontawesome-webfont.ttf
+  - if: linux and x86_64
+    then:
+      - url: https://github.com/google/filament/archive/refs/tags/v${{ filament_version }}.tar.gz
+        sha256: 820ee29627ea4f196e0e9fe92c907bc8f8df7d556f5e5596e1219dc17a84da67
+        target_directory: wasm_deps/filament
+      - url: https://github.com/abseil/abseil-cpp/archive/2065f4ded0558c6f89fee67c8e5228feb4eb960e.tar.gz
+        sha256: 7f4240fe135c0b0dcdd2efa664f1393b1da7e25031e17560515f452182aa0c5e
+        target_directory: wasm_deps/abseil-cpp
+      - url: https://github.com/danfis/libccd/archive/7931e764a19ef6b21b443376c699bbc9c6d4fba8.tar.gz
+        sha256: 479994a86d32e2effcaad64204142000ee6b6b291fd1859ac6710aee8d00a482
+        target_directory: wasm_deps/ccd
+      - url: https://github.com/qhull/qhull/archive/d1c2fc0caa5f644f3a0f220290d4a868c68ed4f6.tar.gz
+        sha256: 421177cc21a7dcb4c1bbc51f65bc16f21d1f157814116bb5c341d694e23d154d
+        target_directory: wasm_deps/qhull
+      - url: https://github.com/leethomason/tinyxml2/archive/e6caeae85799003f4ca74ff26ee16a789bc2af48.tar.gz
+        sha256: ab1a6700074ab4d468e46535545bb33aa4a74d794ab514fac64cc297fc7a2545
+        target_directory: wasm_deps/tinyxml2
+      - url: https://github.com/tinyobjloader/tinyobjloader/archive/2945a967c5303b2c8c14174117c45f3302591150.tar.gz
+        sha256: 988cc315f69c9319499fcb20e4feb54e058ea99d1b69d18e9a05984ce884f49c
+        target_directory: wasm_deps/tinyobjloader
+      - url: https://github.com/richgel999/miniz/archive/77d0dce8627735138c51770d1799a1ef48f2117d.tar.gz
+        sha256: baa14349e7c5efb4a493a03af7d2f29d0ef45d87d488567fe5360edb33f8b7ba
+        target_directory: wasm_deps/miniz
+      - url: https://github.com/lvandeve/lodepng/archive/22561883dd63fd1850f18e1f6adac321e4f609b0.tar.gz
+        sha256: f18bb3b6fb7e0cf8500fd84a46d9047b609a346be2e21609d20893d547182830
+        target_directory: wasm_deps/lodepng
+      - url: https://github.com/aparis69/MarchingCubeCpp/archive/f03a1b3ec29b1d7d865691ca8aea4f1eb2c2873d.tar.gz
+        sha256: 227c10b2cffe886454b92a0e9ef9f0c9e8e001d00ea156cc37c8fc43055c9ca6
+        target_directory: wasm_deps/marchingcubecpp
+      - url: https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz
+        sha256: 93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136
+        target_directory: wasm_deps/libwebp
+      - url: https://github.com/libsdl-org/SDL/archive/e64034952b2a8f8356895b56aa06645382395a18.tar.gz
+        sha256: 762ca73851b4964a4d91e307205a4e3421aa77c322c79ff1076019c710a1bec1
+        target_directory: wasm_deps/sdl2
 
 build:
   number: 0
@@ -345,11 +381,11 @@ outputs:
             - pip
             - setuptools
             - python-build
-            - filament
+            - filament ${{ filament_version }}.*
             - absl-py
       host:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
-        - filament
+        - filament ${{ filament_version }}.*
         - sdl2
         - libwebp
         - libabseil
@@ -392,6 +428,55 @@ outputs:
         - LICENSE
         - studio_deps/dear_imgui/LICENSE.txt
         - studio_deps/implot/LICENSE
+
+  - package:
+      name: mujoco-studio-wasm
+    build:
+      noarch: python
+      skip:
+        # Only build on linux64, as noarch it will be available everywhere
+        - not (linux and x86_64)
+      script: build_studio_wasm.sh
+    requirements:
+      build:
+        - emscripten 4.0.9.*
+        - cmake
+        - ninja
+        - patch
+        - filament ${{ filament_version }}.*
+      host:
+        - python ${{ python_min }}.*
+        - pip
+        - setuptools
+        - python-build
+      run:
+        - python >=${{ python_min }}
+    tests:
+      - python:
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
+          imports:
+            - mujoco_studio_wasm
+          pip_check: true
+      - script:
+          - python -c "import os, mujoco_studio_wasm as w; d = os.path.join(os.path.dirname(w.__file__), 'dist'); assert all(os.path.isfile(os.path.join(d, f)) for f in ('index.html', 'favicon.ico', 'web_client.js', 'web_client.wasm')); assert open(os.path.join(d, 'web_client.wasm'), 'rb').read(4) == b'\x00asm'; print('Studio WASM OK:', sorted(os.listdir(d)))"
+    about:
+      license: Apache-2.0 AND MIT AND BSD-3-Clause AND Zlib AND Qhull
+      license_file:
+        - LICENSE
+        - studio_deps/dear_imgui/LICENSE.txt
+        - studio_deps/implot/LICENSE
+        - wasm_deps/filament/LICENSE
+        - wasm_deps/abseil-cpp/LICENSE
+        - wasm_deps/ccd/BSD-LICENSE
+        - wasm_deps/qhull/COPYING.txt
+        - wasm_deps/tinyxml2/LICENSE.txt
+        - wasm_deps/tinyobjloader/LICENSE
+        - wasm_deps/miniz/LICENSE
+        - wasm_deps/lodepng/LICENSE
+        - wasm_deps/libwebp/COPYING
+        - wasm_deps/sdl2/LICENSE.txt
 
   - package:
       name: mujoco-usd
