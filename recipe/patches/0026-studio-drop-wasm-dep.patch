@@ -1,0 +1,18 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Subject: [PATCH] Drop mujoco-studio-wasm dependency from mujoco-studio pyproject.toml
+
+Keep mujoco-studio-wasm as an optional package (built as noarch: python on
+linux_64 only), so non-linux_64 CI jobs can build and test mujoco-studio
+without requiring mujoco-studio-wasm to be solved beforehand and pip check
+passes when users install mujoco-studio without the web viewer.
+---
+--- a/python/studio/pyproject.toml
++++ b/python/studio/pyproject.toml
+@@ -26,7 +26,6 @@ classifiers = [
+ ]
+ dependencies = [
+     "mujoco-core==4.1.0",
+-    "mujoco-studio-wasm==4.1.0",
+     "numpy",
+     "websockets>=13",
+ ]

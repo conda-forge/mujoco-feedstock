@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: "3.17.0"
+  version: "4.1.0"
+  filament_version: "1.82.0"
 
 recipe:
   name: mujoco-split
@@ -8,7 +9,7 @@ recipe:
 
 source:
   - url: https://github.com/deepmind/mujoco/archive/refs/tags/${{ version }}.tar.gz
-    sha256: cc96b572d9b8cc257ea963546f39b91a93166f10a3d25839e841e922b84b3905
+    sha256: 9d99e3066fa5901b6cdaf98efd768779b1f6fff18d2f4765ee30f8e2f374b59e
     patches:
       - patches/0001-python_remove_avx.patch
       - patches/0002-cxx_devendor.patch
@@ -26,6 +27,66 @@ source:
       - patches/0017-unvendor-tinyobjloader.patch
       - patches/0018-unvendor-miniz.patch
       - patches/0019-unvendor-lodepng-in-dependencies.patch
+      - patches/0020-do-not-use-unexported-symbols-list-on-macos.patch
+      - patches/0021-usd-linux-cxx11-abi.patch
+      - patches/0022-usd-win-plugin-install.patch
+      - patches/0023-usd-win-pluginfo-path.patch
+      - patches/0024-studio-python311-fstring.patch
+      - patches/0025-usd-relax-usd-core-pin.patch
+      - patches/0026-studio-drop-wasm-dep.patch
+  - url: https://github.com/ocornut/imgui/archive/b48d1afbe8ee8b238e2961dc363a949dd7304e23.tar.gz
+    sha256: 747c5a465a05c4ef5b4a09e2e0e3d0ce2bc76b31420f0f5af33df470907cf893
+    target_directory: studio_deps/dear_imgui
+  - url: https://github.com/epezent/implot/archive/524f9fcd48d76c13fdf94c5ffbba8787a1ff7e39.tar.gz
+    sha256: 1a8f01f7676070b98af8316eb91b02f462c0c613343b8ba847ddfce363b9b9df
+    target_directory: studio_deps/implot
+  - url: https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next/5d633f80fc654ef5fffa7cfc257528685158dcef/fonts/variable/AtkinsonHyperlegibleNext%5Bwght%5D.ttf
+    sha256: 5a455d1cfa099b601ab70751bb9673e8fe1854dc4500c80e1a220d0d75e31745
+    target_directory: studio_fonts
+    file_name: AtkinsonHyperlegibleNext[wght].ttf
+  - url: https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next-mono/154d50362016cc3e873eb21d242cd0772384c8f9/fonts/ttf/AtkinsonHyperlegibleMono-Regular.ttf
+    sha256: 2c9a7b9fabebd5c746a808d8a1ef2f52e618850caad6ec4fd9f5c48f56e1c1af
+    target_directory: studio_fonts
+    file_name: AtkinsonHyperlegibleMono-Regular.ttf
+  - url: https://raw.githubusercontent.com/FortAwesome/Font-Awesome/a8386aae19e200ddb0f6845b5feeee5eb7013687/fonts/fontawesome-webfont.ttf
+    sha256: aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8
+    target_directory: studio_fonts
+    file_name: fontawesome-webfont.ttf
+  - if: linux and x86_64
+    then:
+      - url: https://github.com/google/filament/archive/refs/tags/v${{ filament_version }}.tar.gz
+        sha256: 820ee29627ea4f196e0e9fe92c907bc8f8df7d556f5e5596e1219dc17a84da67
+        target_directory: wasm_deps/filament
+      - url: https://github.com/abseil/abseil-cpp/archive/2065f4ded0558c6f89fee67c8e5228feb4eb960e.tar.gz
+        sha256: 7f4240fe135c0b0dcdd2efa664f1393b1da7e25031e17560515f452182aa0c5e
+        target_directory: wasm_deps/abseil-cpp
+      - url: https://github.com/danfis/libccd/archive/7931e764a19ef6b21b443376c699bbc9c6d4fba8.tar.gz
+        sha256: 479994a86d32e2effcaad64204142000ee6b6b291fd1859ac6710aee8d00a482
+        target_directory: wasm_deps/ccd
+      - url: https://github.com/qhull/qhull/archive/d1c2fc0caa5f644f3a0f220290d4a868c68ed4f6.tar.gz
+        sha256: 421177cc21a7dcb4c1bbc51f65bc16f21d1f157814116bb5c341d694e23d154d
+        target_directory: wasm_deps/qhull
+      - url: https://github.com/leethomason/tinyxml2/archive/e6caeae85799003f4ca74ff26ee16a789bc2af48.tar.gz
+        sha256: ab1a6700074ab4d468e46535545bb33aa4a74d794ab514fac64cc297fc7a2545
+        target_directory: wasm_deps/tinyxml2
+      - url: https://github.com/tinyobjloader/tinyobjloader/archive/2945a967c5303b2c8c14174117c45f3302591150.tar.gz
+        sha256: 988cc315f69c9319499fcb20e4feb54e058ea99d1b69d18e9a05984ce884f49c
+        target_directory: wasm_deps/tinyobjloader
+      - url: https://github.com/richgel999/miniz/archive/77d0dce8627735138c51770d1799a1ef48f2117d.tar.gz
+        sha256: baa14349e7c5efb4a493a03af7d2f29d0ef45d87d488567fe5360edb33f8b7ba
+        target_directory: wasm_deps/miniz
+      - url: https://github.com/lvandeve/lodepng/archive/22561883dd63fd1850f18e1f6adac321e4f609b0.tar.gz
+        sha256: f18bb3b6fb7e0cf8500fd84a46d9047b609a346be2e21609d20893d547182830
+        target_directory: wasm_deps/lodepng
+      - url: https://github.com/aparis69/MarchingCubeCpp/archive/f03a1b3ec29b1d7d865691ca8aea4f1eb2c2873d.tar.gz
+        sha256: 227c10b2cffe886454b92a0e9ef9f0c9e8e001d00ea156cc37c8fc43055c9ca6
+        target_directory: wasm_deps/marchingcubecpp
+      - url: https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz
+        sha256: 93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136
+        target_directory: wasm_deps/libwebp
+      - url: https://github.com/libsdl-org/SDL/archive/e64034952b2a8f8356895b56aa06645382395a18.tar.gz
+        sha256: 762ca73851b4964a4d91e307205a4e3421aa77c322c79ff1076019c710a1bec1
+        target_directory: wasm_deps/sdl2
 
 build:
   number: 0
@@ -59,7 +120,6 @@ outputs:
         - qhull
         - tinyxml2
         - libccd-double
-        - libabseil
         - lodepng
         - miniz
         - glfw
@@ -76,11 +136,6 @@ outputs:
       run_constraints:
         # Older version of this package were named mujoco-cxx, we want to avoid that they are installed
         - mujoco-cxx <0
-      ignore_run_exports:
-        # libabseil is used only for tests, we can
-        # safely ignore its run_exports
-        from_package:
-          - libabseil
     tests:
       # Header and core shared library via rattler-build helper
       - package_contents:
@@ -98,7 +153,6 @@ outputs:
           - if: unix
             then:
               - test -f ${PREFIX}/bin/mujoco_plugin/libactuator${SHLIB_EXT}
-              - test -f ${PREFIX}/bin/mujoco_plugin/libelasticity${SHLIB_EXT}
               - test -f ${PREFIX}/bin/mujoco_plugin/libsensor${SHLIB_EXT}
               - test -f ${PREFIX}/bin/mujoco_plugin/libsdf_plugin${SHLIB_EXT}
               - test ! -f "$PREFIX/bin/simulate"
@@ -106,8 +160,6 @@ outputs:
             then:
               - if not exist %LIBRARY_BIN%\mujoco_plugin\actuator.dll exit 1
               - if exist     %LIBRARY_BIN%\mujoco_plugin\actuator.lib exit 1
-              - if not exist %LIBRARY_BIN%\mujoco_plugin\elasticity.dll exit 1
-              - if exist     %LIBRARY_BIN%\mujoco_plugin\elasticity.lib exit 1
               - if not exist %LIBRARY_BIN%\mujoco_plugin\sensor.dll exit 1
               - if exist     %LIBRARY_BIN%\mujoco_plugin\sensor.lib exit 1
               - if not exist %LIBRARY_BIN%\mujoco_plugin\sdf_plugin.dll exit 1
@@ -173,7 +225,7 @@ outputs:
             then: if not exist %LIBRARY_BIN%\mujoco-simulate.exe exit 1
 
   - package:
-      name: mujoco-python
+      name: mujoco-core
     build:
       script:
         - if: unix
@@ -232,15 +284,6 @@ outputs:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - python
         - numpy
-        - absl-py
-        - pyglfw
-        - pyopengl
-        - etils
-        - fsspec
-        - importlib_resources
-        - typing_extensions
-        - websockets >=13
-        - zipp
     tests:
       - python:
           imports:
@@ -276,6 +319,9 @@ outputs:
           run:
             - pytest
             - pip
+            - pyglfw
+            - pyopengl
+            - etils
             # sysid deps
             - absl-py
             - colorama
@@ -287,6 +333,247 @@ outputs:
             - scipy
             - tabulate
             - typing_extensions
+
+  - package:
+      name: mujoco-python
+    requirements:
+      run:
+        - ${{ pin_subpackage("mujoco-core", exact=True) }}
+        - pyglfw
+        - pyopengl
+    tests:
+      - python:
+          imports:
+            - mujoco
+          pip_check: true
+
+  - package:
+      name: mujoco-studio
+    build:
+      script:
+        - if: unix
+          then: build_studio.sh
+        - if: win
+          then: bld_studio.bat
+      python:
+        entry_points:
+          - mujoco-studio = mujoco.studio.viewer:main
+    requirements:
+      build:
+        - cmake
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - ninja
+        - if: unix
+          then:
+            - clang
+        - if: win
+          then:
+            - clang 19.*
+            - lld 19.*
+            - llvm-tools 19.*
+            - m2-base
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+            - pip
+            - setuptools
+            - python-build
+            - filament ${{ filament_version }}.*
+            - absl-py
+      host:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - filament ${{ filament_version }}.*
+        - sdl2
+        - libwebp
+        - libabseil
+        - eigen
+        - python
+        - pip
+        - setuptools
+        - python-build
+        - absl-py
+        - pybind11 3.0.1.*
+        - pybind11-abi
+        - if: linux
+          then:
+            - libgl-devel
+            - libegl-devel
+      run:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - ${{ pin_subpackage("mujoco-core", exact=True) }}
+        - python
+        - numpy
+        - websockets >=13
+    tests:
+      - package_contents:
+          bin:
+            - mujoco_studio
+      - python:
+          imports:
+            - mujoco._render_filament
+            - mujoco.studio
+            - mujoco.studio._studio
+            - mujoco.studio.dear_imgui.dear_imgui
+            - mujoco.studio.implot.implot
+          pip_check: true
+      - script:
+          - mujoco-studio --help
+          - python -c "import os, mujoco.studio as s; d = os.path.join(os.path.dirname(s.__file__), 'assets'); assert all(os.path.isfile(os.path.join(d, f)) for f in ('pbr.filamat', 'ibl.ktx', 'fontawesome-webfont.ttf')); print('Studio assets OK:', len(os.listdir(d)), 'files')"
+    about:
+      license: Apache-2.0 AND MIT AND OFL-1.1
+      license_file:
+        - LICENSE
+        - studio_deps/dear_imgui/LICENSE.txt
+        - studio_deps/implot/LICENSE
+
+  - package:
+      name: mujoco-studio-wasm
+    build:
+      noarch: python
+      skip:
+        # Only build on linux64, as noarch it will be available everywhere
+        - not (linux and x86_64)
+      script: build_studio_wasm.sh
+    requirements:
+      build:
+        - emscripten 4.0.9.*
+        - cmake
+        - ninja
+        - patch
+        - filament ${{ filament_version }}.*
+      host:
+        - python ${{ python_min }}.*
+        - pip
+        - setuptools
+        - python-build
+      run:
+        - python >=${{ python_min }}
+    tests:
+      - python:
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
+          imports:
+            - mujoco_studio_wasm
+          pip_check: true
+      - script:
+          - python -c "import os, mujoco_studio_wasm as w; d = os.path.join(os.path.dirname(w.__file__), 'dist'); assert all(os.path.isfile(os.path.join(d, f)) for f in ('index.html', 'favicon.ico', 'web_client.js', 'web_client.wasm')); assert open(os.path.join(d, 'web_client.wasm'), 'rb').read(4) == b'\x00asm'; print('Studio WASM OK:', sorted(os.listdir(d)))"
+    about:
+      license: Apache-2.0 AND MIT AND BSD-3-Clause AND Zlib AND Qhull
+      license_file:
+        - LICENSE
+        - studio_deps/dear_imgui/LICENSE.txt
+        - studio_deps/implot/LICENSE
+        - wasm_deps/filament/LICENSE
+        - wasm_deps/abseil-cpp/LICENSE
+        - wasm_deps/ccd/BSD-LICENSE
+        - wasm_deps/qhull/COPYING.txt
+        - wasm_deps/tinyxml2/LICENSE.txt
+        - wasm_deps/tinyobjloader/LICENSE
+        - wasm_deps/miniz/LICENSE
+        - wasm_deps/lodepng/LICENSE
+        - wasm_deps/libwebp/COPYING
+        - wasm_deps/sdl2/LICENSE.txt
+
+  - package:
+      name: mujoco-usd
+    build:
+      script:
+        - if: unix
+          then: build_usd.sh
+        - if: win
+          then: bld_usd.bat
+    requirements:
+      build:
+        - cmake
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - ninja
+        - if: win
+          then:
+            - clang 19.*
+            - lld 19.*
+            - llvm-tools 19.*          # provides llvm-lib
+            - m2-base
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+            - pip
+            - setuptools
+            - python-build
+      host:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - openusd
+        - libabseil
+        - eigen
+        - python
+        - pip
+        - setuptools
+        - python-build
+        - pybind11 3.0.1.*
+        - pybind11-abi
+        - tinyxml2
+        - newton-usd-schemas 0.4.0.*
+        - if: linux
+          then:
+            - libgl-devel
+      run:
+        - ${{ pin_subpackage("libmujoco", exact=True) }}
+        - ${{ pin_subpackage("mujoco-core", exact=True) }}
+        - newton-usd-schemas
+        - python
+        - numpy
+        - pillow
+      run_exports:
+        - ${{ pin_subpackage("mujoco-usd", upper_bound="x.x.x") }}
+    about:
+      license: Apache-2.0
+      license_file:
+        - LICENSE
+        - NEWTON_USD_SCHEMAS_LICENSE.md
+    tests:
+      - package_contents:
+          include:
+            - mujoco/experimental/usd/mjcPhysics/tokens.h
+          lib:
+            - mujoco_usd
+            - mjcPhysics
+            - usdMjcf
+          files:
+            - if: linux
+              then:
+                - bin/mujoco_plugin/libusd_decoder_plugin.so
+            - if: osx
+              then:
+                - bin/mujoco_plugin/libusd_decoder_plugin.dylib
+            - if: unix
+              then:
+                - lib/mujoco-usd-resources/mjcPhysics/plugInfo.json
+                - lib/mujoco-usd-resources/usdMjcf/plugInfo.json
+                - lib/mujoco-usd-resources/newton/plugInfo.json
+            - if: win
+              then:
+                - Library/bin/mujoco_plugin/usd_decoder_plugin.dll
+                - Library/lib/mujoco-usd-resources/mjcPhysics/plugInfo.json
+                - Library/lib/mujoco-usd-resources/usdMjcf/plugInfo.json
+                - Library/lib/mujoco-usd-resources/newton/plugInfo.json
+      - python:
+          imports:
+            - mujoco._usd
+            - mujoco.usd.writer
+            - mujoco.usd.layer_sink
+            - mujoco.usd.exporter
+            - mujoco.usd.MjcPhysics
+      - files:
+          recipe:
+            - tests/test_usd.py
+        script:
+          - python tests/test_usd.py
 
   - package:
       name: mujoco-mjx
@@ -316,7 +603,7 @@ outputs:
         - absl-py
         - scipy
         - trimesh
-        - mujoco-python >=${{ version }}
+        - mujoco-core >=${{ version }}
         - etils
         - fsspec
         - importlib_resources
@@ -324,6 +611,9 @@ outputs:
         - zipp
     tests:
       - python:
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
           imports:
             - mujoco.mjx
       - script: |
@@ -340,7 +630,9 @@ outputs:
           # which fail at import time because the optional `warp` dependency is
           # not packaged.
           pytest -v --pyargs mujoco.mjx._src \
-            -k "test_pytree_structure or test_fluid_params or test_get_data_runs or test_get_data_simplebody or test_make_matches_put or ForwardTest and test_step or test_custom or test_names_and_ids"
+            -k "test_pytree_structure or test_fluid_params or test_get_data_runs or test_get_data_simplebody or test_make_matches_put or test_custom or test_names_and_ids"
+          JAX_ENABLE_X64=1 pytest -v --pyargs mujoco.mjx._src \
+            -k "ForwardTest and test_step"
         requirements:
           run:
             - pip
@@ -361,7 +653,7 @@ outputs:
         - python ${{ python_min }}.*
       run:
         - python >=${{ python_min }}
-        - ${{ pin_subpackage("mujoco-python", upper_bound="x.x.x") }}
+        - ${{ pin_subpackage("mujoco-core", upper_bound="x.x.x") }}
         - absl-py
         - colorama
         - imageio
@@ -375,7 +667,9 @@ outputs:
         - typing_extensions
     tests:
       - python:
-          python_version: ${{ python_min }}.*
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
           imports:
             - mujoco.sysid
           pip_check: true
@@ -387,11 +681,14 @@ outputs:
         - ${{ pin_subpackage("libmujoco", exact=True) }}
         - ${{ pin_subpackage("mujoco-samples", exact=True) }}
         - ${{ pin_subpackage("mujoco-simulate", exact=True) }}
+        - ${{ pin_subpackage("mujoco-core", upper_bound="x.x.x") }}
         - ${{ pin_subpackage("mujoco-python", upper_bound="x.x.x") }}
+        - ${{ pin_subpackage("mujoco-studio", upper_bound="x.x.x") }}
     tests:
       - python:
           imports:
             - mujoco
+            - mujoco.studio
 
 about:
   homepage: https://github.com/deepmind/mujoco

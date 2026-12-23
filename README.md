@@ -3,6 +3,28 @@ About libmujoco-feedstock
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/mujoco-feedstock/blob/main/LICENSE.txt)
 
+
+About libmujoco
+---------------
+
+Home: https://github.com/deepmind/mujoco
+
+Package license: Apache-2.0
+
+Summary: Multi-Joint dynamics with Contact (MuJoCo): physics engine, CLI tools, GUI, Python bindings, and MJX.
+
+About mujoco-studio
+-------------------
+
+Home: https://github.com/deepmind/mujoco
+
+Package license: Apache-2.0 AND MIT AND OFL-1.1
+
+Summary: Multi-Joint dynamics with Contact (MuJoCo): physics engine, CLI tools, GUI, Python bindings, and MJX.
+
+About mujoco-usd
+----------------
+
 Home: https://github.com/deepmind/mujoco
 
 Package license: Apache-2.0
@@ -40,13 +62,6 @@ Current build status
                   <img src="https://dev.azure.com/conda-forge/feedstock-builds/_apis/build/status/mujoco-feedstock?branchName=main&jobName=osx&configuration=osx%20osx_64_" alt="variant">
                 </a>
               </td>
-            </tr><tr>
-              <td>osx_arm64</td>
-              <td>
-                <a href="https://dev.azure.com/conda-forge/feedstock-builds/_build/latest?definitionId=16475&branchName=main">
-                  <img src="https://dev.azure.com/conda-forge/feedstock-builds/_apis/build/status/mujoco-feedstock?branchName=main&jobName=osx&configuration=osx%20osx_arm64_" alt="variant">
-                </a>
-              </td>
             </tr>
           </tbody>
         </table>
@@ -62,11 +77,14 @@ Current release info
 | --- | --- | --- | --- |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-libmujoco-green.svg)](https://anaconda.org/conda-forge/libmujoco) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/libmujoco.svg)](https://anaconda.org/conda-forge/libmujoco) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/libmujoco.svg)](https://anaconda.org/conda-forge/libmujoco) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/libmujoco.svg)](https://anaconda.org/conda-forge/libmujoco) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco-green.svg)](https://anaconda.org/conda-forge/mujoco) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco.svg)](https://anaconda.org/conda-forge/mujoco) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco.svg)](https://anaconda.org/conda-forge/mujoco) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco.svg)](https://anaconda.org/conda-forge/mujoco) |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--core-green.svg)](https://anaconda.org/conda-forge/mujoco-core) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-core.svg)](https://anaconda.org/conda-forge/mujoco-core) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-core.svg)](https://anaconda.org/conda-forge/mujoco-core) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-core.svg)](https://anaconda.org/conda-forge/mujoco-core) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--mjx-green.svg)](https://anaconda.org/conda-forge/mujoco-mjx) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-mjx.svg)](https://anaconda.org/conda-forge/mujoco-mjx) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-mjx.svg)](https://anaconda.org/conda-forge/mujoco-mjx) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-mjx.svg)](https://anaconda.org/conda-forge/mujoco-mjx) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--python-green.svg)](https://anaconda.org/conda-forge/mujoco-python) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-python.svg)](https://anaconda.org/conda-forge/mujoco-python) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-python.svg)](https://anaconda.org/conda-forge/mujoco-python) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-python.svg)](https://anaconda.org/conda-forge/mujoco-python) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--samples-green.svg)](https://anaconda.org/conda-forge/mujoco-samples) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-samples.svg)](https://anaconda.org/conda-forge/mujoco-samples) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-samples.svg)](https://anaconda.org/conda-forge/mujoco-samples) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-samples.svg)](https://anaconda.org/conda-forge/mujoco-samples) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--simulate-green.svg)](https://anaconda.org/conda-forge/mujoco-simulate) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-simulate.svg)](https://anaconda.org/conda-forge/mujoco-simulate) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-simulate.svg)](https://anaconda.org/conda-forge/mujoco-simulate) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-simulate.svg)](https://anaconda.org/conda-forge/mujoco-simulate) |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--studio-green.svg)](https://anaconda.org/conda-forge/mujoco-studio) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-studio.svg)](https://anaconda.org/conda-forge/mujoco-studio) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-studio.svg)](https://anaconda.org/conda-forge/mujoco-studio) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-studio.svg)](https://anaconda.org/conda-forge/mujoco-studio) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--sysid-green.svg)](https://anaconda.org/conda-forge/mujoco-sysid) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-sysid.svg)](https://anaconda.org/conda-forge/mujoco-sysid) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-sysid.svg)](https://anaconda.org/conda-forge/mujoco-sysid) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-sysid.svg)](https://anaconda.org/conda-forge/mujoco-sysid) |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-mujoco--usd-green.svg)](https://anaconda.org/conda-forge/mujoco-usd) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/mujoco-usd.svg)](https://anaconda.org/conda-forge/mujoco-usd) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/mujoco-usd.svg)](https://anaconda.org/conda-forge/mujoco-usd) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/mujoco-usd.svg)](https://anaconda.org/conda-forge/mujoco-usd) |
 
 Installing libmujoco
 ====================
@@ -85,7 +103,7 @@ How to use
 <summary>With conda</summary>
 
 ```
-conda install libmujoco mujoco mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-sysid
+conda install libmujoco mujoco mujoco-core mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-studio mujoco-sysid mujoco-usd
 ```
 
 </details>
@@ -94,7 +112,7 @@ conda install libmujoco mujoco mujoco-mjx mujoco-python mujoco-samples mujoco-si
 <summary>With mamba</summary>
 
 ```
-mamba install libmujoco mujoco mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-sysid
+mamba install libmujoco mujoco mujoco-core mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-studio mujoco-sysid mujoco-usd
 ```
 
 </details>
@@ -104,9 +122,9 @@ mamba install libmujoco mujoco mujoco-mjx mujoco-python mujoco-samples mujoco-si
 
 ```
 # for adding to your local project
-pixi add libmujoco mujoco mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-sysid
+pixi add libmujoco mujoco mujoco-core mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-studio mujoco-sysid mujoco-usd
 # for installing globally
-pixi global install libmujoco mujoco mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-sysid
+pixi global install libmujoco mujoco mujoco-core mujoco-mjx mujoco-python mujoco-samples mujoco-simulate mujoco-studio mujoco-sysid mujoco-usd
 ```
 
 </details>

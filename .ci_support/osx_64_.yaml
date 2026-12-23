@@ -3,7 +3,7 @@ MACOSX_SDK_VERSION:
 c_compiler:
 - clang
 c_compiler_version:
-- '21'
+- '22'
 c_stdlib:
 - macosx_deployment_target
 c_stdlib_version:
@@ -15,10 +15,12 @@ channel_targets:
 cxx_compiler:
 - clangxx
 cxx_compiler_version:
-- '21'
+- '22'
 libabseil:
 - '20260107'
 - '20260526'
+libwebp:
+- '1'
 macos_machine:
 - x86_64-apple-darwin13.4.0
 numpy:
@@ -38,6 +40,8 @@ python_min:
 - '3.11'
 qhull:
 - '2020.2'
+sdl2:
+- '2'
 target_platform:
 - osx-64
 tinyxml2:

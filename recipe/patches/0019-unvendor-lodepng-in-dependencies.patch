@@ -3,20 +3,31 @@ From: Diego Ferigo <dgferigo@gmail.com>
 Date: Tue, 24 Nov 2026 11:50:00 +0100
 Subject: [PATCH] unvendor-lodepng-in-dependencies
 
-Since 3.17.0 simulate/cmake/SimulateDependencies.cmake includes third_party_deps/lodepng,
-that fetches lodepng via FetchContent_Populate, not redirected to
-find_package by the dependency provider.
+Replace cmake/third_party_deps/lodepng.cmake with find_package(lodepng REQUIRED)
+so all four include(third_party_deps/lodepng) sites (MujocoDependencies,
+simulate, SampleDependencies, SimulateDependencies) use the system package.
 ---
-diff --git a/simulate/cmake/SimulateDependencies.cmake b/simulate/cmake/SimulateDependencies.cmake
---- a/simulate/cmake/SimulateDependencies.cmake
-+++ b/simulate/cmake/SimulateDependencies.cmake
-@@ -105,5 +105,5 @@
- endif()
+diff --git a/cmake/third_party_deps/lodepng.cmake b/cmake/third_party_deps/lodepng.cmake
+--- a/cmake/third_party_deps/lodepng.cmake
++++ b/cmake/third_party_deps/lodepng.cmake
+@@ -12,17 +12,4 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
  
- # Fetch lodepng dependency.
--include(third_party_deps/lodepng)
+-set(MUJOCO_DEP_VERSION_lodepng
+-    22561883dd63fd1850f18e1f6adac321e4f609b0
+-    CACHE STRING "Version of `lodepng` to be fetched."
+-)
+-mark_as_advanced(MUJOCO_DEP_VERSION_lodepng)
+-
+-include(FindOrFetch)
+-
+-fetchpackage(
+-    PACKAGE_NAME  lodepng
+-    GIT_REPO      https://github.com/lvandeve/lodepng.git
+-    GIT_TAG       ${MUJOCO_DEP_VERSION_lodepng}
+-    CUSTOM_CMAKE  "${CMAKE_CURRENT_LIST_DIR}/lodepng/CMakeLists.txt"
+-)
 +find_package(lodepng REQUIRED)
- 
 -- 
 2.43.0
-
